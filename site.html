@@ -61,13 +61,13 @@
   .hero .eyebrow{font-size:.75rem;letter-spacing:.38em;text-transform:uppercase;color:var(--blush);margin-bottom:26px}
   .hero h1{font-size:clamp(2.6rem,6.5vw,4.6rem);max-width:16ch;margin:0 auto 24px;color:var(--white)}
   .hero h1 em{font-style:italic;color:var(--blush)}
-  .hero p{max-width:52ch;margin:0 auto 40px;color:rgba(250,247,243,.85);font-size:1.05rem}
+  .hero p{max-width:52ch;margin:0 auto 40px;color:color-mix(in srgb,var(--cream) 85%,transparent);font-size:1.05rem}
   .hero .actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
   .hero .btn{border-color:var(--blush);color:var(--cream)}
   .hero .btn:hover{background:var(--blush);color:var(--ink)}
   .hero .btn.solid{background:var(--bronze);border-color:var(--bronze);color:var(--white)}
   .hero .btn.solid:hover{background:var(--bronze-dark)}
-  .hero .cities{margin-top:52px;font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(250,247,243,.6)}
+  .hero .cities{margin-top:52px;font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:color-mix(in srgb,var(--cream) 60%,transparent)}
   .hero .cities b{font-weight:400;color:var(--cream)}
   .flourish{width:60px;height:1px;background:var(--blush);margin:34px auto 0;position:relative}
   .flourish::before,.flourish::after{content:"";position:absolute;top:-2.5px;width:6px;height:6px;border-radius:50%;background:var(--blush)}
@@ -156,6 +156,25 @@
   .with-chip.on{display:flex}
   .with-chip span{display:inline-flex;align-items:center;gap:10px;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--bronze-dark);border:1px dashed var(--bronze);padding:8px 16px}
   .with-chip button{background:none;border:none;cursor:pointer;color:var(--ink-soft);font-size:1rem;line-height:1}
+  .with-chip .wc-av{width:40px;height:40px;flex:0 0 auto;border-radius:50%;overflow:hidden;background:linear-gradient(135deg,var(--blush),var(--sand));display:none;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:1rem;color:var(--bronze-dark);border:2px solid var(--white);box-shadow:0 0 0 1px var(--blush)}
+  .with-chip .wc-av:not(:empty){display:inline-flex}
+  .with-chip .wc-av img{width:100%;height:100%;object-fit:cover;display:block}
+  /* Checkout add-ons (take-home products) */
+  .addons{margin:0 0 30px}
+  .addons-head h4{font-size:1.15rem;margin-bottom:2px}
+  .addons-head .sub{margin:0 0 14px}
+  .addon-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .addon{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--white);padding:10px 12px;cursor:pointer;text-align:left;transition:border-color .2s,background .2s;position:relative}
+  .addon:hover{border-color:var(--bronze)}
+  .addon.sel{border-color:var(--bronze);background:var(--cream)}
+  .addon .pimg{width:46px;height:46px;flex:0 0 auto;border-radius:8px;overflow:hidden;background:linear-gradient(135deg,var(--blush),var(--sand));display:flex;align-items:center;justify-content:center;color:var(--bronze-dark);font-size:1.15rem}
+  .addon .pimg img{width:100%;height:100%;object-fit:cover;display:block}
+  .addon .pmeta{min-width:0;flex:1 1 auto}
+  .addon .pn{display:block;font-size:.9rem;line-height:1.25}
+  .addon .pp{display:block;font-size:.82rem;color:var(--bronze-dark);margin-top:2px}
+  .addon .ptick{position:absolute;top:7px;right:9px;font-size:.9rem;color:var(--bronze);opacity:0;transition:opacity .2s}
+  .addon.sel .ptick{opacity:1}
+  .addon-picked{margin-top:12px;font-size:.9rem;color:var(--ink-soft)}
   .steps{display:flex;border-bottom:1px solid var(--line)}
   .steps .st{flex:1;text-align:center;padding:18px 6px;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);border-bottom:2px solid transparent;white-space:nowrap}
   .steps .st b{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);align-items:center;justify-content:center;font-weight:400;margin-right:8px;font-size:.7rem}
@@ -231,6 +250,9 @@
   .confirmed p{color:var(--ink-soft);max-width:46ch;margin:0 auto 10px}
   .confirmed .ref{display:inline-block;margin:18px auto 6px;padding:10px 26px;border:1px dashed var(--bronze);font-size:.9rem;letter-spacing:.2em;color:var(--bronze-dark)}
   .confirmed .sumline{margin-top:16px;font-family:'Cormorant Garamond',serif;font-size:1.35rem;color:var(--ink)}
+  .confirmed .cWhere{font-size:.92rem;margin-top:4px}
+  .confirmed .cWhere .cwlabel{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze)}
+  .confirmed .cWhere a,.confirmed #cFoot a{color:var(--bronze-dark);text-decoration:underline;text-underline-offset:2px}
   .book-fine{text-align:center;font-size:.82rem;color:var(--ink-soft);margin-top:28px;font-style:italic}
 
   .locations{background:var(--ink);color:var(--cream)}
@@ -239,25 +261,25 @@
   .loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
   .loc-grid.one{grid-template-columns:minmax(0,620px);justify-content:center}
   @media(max-width:820px){.loc-grid{grid-template-columns:1fr}}
-  .loc{border:1px solid rgba(250,247,243,.18);padding:46px 42px}
+  .loc{border:1px solid color-mix(in srgb,var(--cream) 18%,transparent);padding:46px 42px}
   .loc .city{font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--blush);margin-bottom:12px}
   .loc h3{font-size:1.9rem;color:var(--white);margin-bottom:18px}
-  .loc p{color:rgba(250,247,243,.75);font-size:.97rem}
+  .loc p{color:color-mix(in srgb,var(--cream) 75%,transparent);font-size:.97rem}
   .loc .addr{margin-bottom:22px}
   .hours{list-style:none;margin:0 0 28px;font-size:.94rem}
-  .hours li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid rgba(250,247,243,.12)}
+  .hours li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--cream) 12%,transparent)}
   .hours li span:last-child{color:var(--blush)}
   .loc a.link{display:inline-block;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--blush);text-decoration:none;border-bottom:1px solid var(--bronze);padding-bottom:4px;margin-right:22px;margin-top:6px}
   .loc a.link:hover{color:var(--white)}
 
-  footer{background:var(--ink);color:rgba(250,247,243,.7);padding:56px 0;font-size:.9rem;border-top:1px solid rgba(250,247,243,.12)}
+  footer{background:var(--ink);color:color-mix(in srgb,var(--cream) 70%,transparent);padding:56px 0;font-size:.9rem;border-top:1px solid color-mix(in srgb,var(--cream) 12%,transparent)}
   .foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
   .foot .logo{color:var(--white);font-size:1.3rem}
   .foot nav{display:flex;gap:24px;flex-wrap:wrap}
   .foot nav a{text-decoration:none;letter-spacing:.18em;text-transform:uppercase;font-size:.72rem}
   .foot nav a:hover{color:var(--white)}
-  .powered{width:100%;text-align:center;font-size:.78rem;color:rgba(250,247,243,.45);margin-top:26px}
-  .powered a{color:rgba(250,247,243,.7)}
+  .powered{width:100%;text-align:center;font-size:.78rem;color:color-mix(in srgb,var(--cream) 45%,transparent);margin-top:26px}
+  .powered a{color:color-mix(in srgb,var(--cream) 70%,transparent)}
 
   /* loading + not found */
   #loading{position:fixed;inset:0;background:var(--cream);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .4s}
@@ -352,7 +374,7 @@
         <p id="bookSub">Pick a service, choose a real opening from the calendar, and you're done.</p>
       </div>
       <div class="wizard rv" id="wizard">
-        <div class="with-chip" id="withChip"><span>Booking with <b id="withName" style="font-weight:400"></b> <button type="button" id="withClear" title="Remove stylist">&times;</button></span></div>
+        <div class="with-chip" id="withChip"><span><span class="wc-av" id="withAv" aria-hidden="true"></span>Booking with <b id="withName" style="font-weight:400"></b> <button type="button" id="withClear" title="Remove stylist">&times;</button></span></div>
         <div class="steps">
           <div class="st active" data-step="1"><b>1</b><span>Service</span></div>
           <div class="st" data-step="2"><b>2</b><span>Date &amp; Time</span></div>
@@ -404,6 +426,11 @@
           <h3>Almost done.</h3>
           <p class="sub">Tell us who you are and we'll take it from here.</p>
           <div class="summary" id="sumBar"></div>
+          <div class="addons" id="addons" hidden>
+            <div class="addons-head"><h4>Add a little extra</h4><p class="sub">Take home what your stylist uses — added to your visit, pay in the chair.</p></div>
+            <div class="addon-grid" id="addonGrid"></div>
+            <p class="addon-picked" id="addonPicked"></p>
+          </div>
           <div class="fields">
             <div class="field">
               <label for="f-name">Your Name</label>
@@ -436,6 +463,7 @@
             <h3 id="cHead">You're booked in, <span id="cName"></span>.</h3>
             <p class="sumline" id="cSummary"></p>
             <p id="cText"></p>
+            <p class="cWhere" id="cWhere" hidden></p>
             <div class="ref" id="cRef"></div>
             <p style="font-size:.85rem" id="cFoot"></p>
           </div>
@@ -498,6 +526,7 @@
 var SV_SUPABASE_URL = 'https://zdlytaswwvemnlgnonnd.supabase.co';
 var SV_SUPABASE_KEY = 'sb_publishable_RWlZ237RfOdorUJycQs2JQ_pFHiGjMX';   /* public key — safe in a browser */
 var STOCK_BASE = 'https://salonvine.com/assets/stock/';
+var SV_API_BASE = 'https://app.salonvine.com/api';   /* Netlify functions (public-products) */
 
 /* Themes (kept in sync with signup.html + the portal editor). */
 var THEMES = {
@@ -532,7 +561,7 @@ function initials(name) { return String(name || '').split(' ').map(function (w) 
 function money(cents, from) {
   if (cents === null || cents === undefined) { return ''; }
   var n = Number(cents);
-  if (!n) { return from ? 'by consult' : 'Free'; }
+  if (!n) { return from ? 'by consult' : ''; }   /* no price set = just the name, never "Free" */
   var whole = Math.floor(n / 100), c = n % 100;
   var txt = '$' + whole + (c ? '.' + (c < 10 ? '0' : '') + c : '');
   return from ? 'from ' + txt : txt;
@@ -612,6 +641,7 @@ function applyTheme(themeKey, accent) {
 var SITE = null;          /* sv_site payload */
 var MENU = {};            /* category -> [service] */
 var TEAM = [];            /* stylists */
+var PRODUCTS = [];        /* retail products for checkout add-ons */
 var HOURS = {};           /* weekday -> {opens, closes} or null */
 
 function build(d) {
@@ -629,14 +659,51 @@ function build(d) {
   (d.hours || []).forEach(function (h) { HOURS[Number(h.weekday)] = h.closed ? null : { opens: h.opens, closes: h.closes }; });
   services.forEach(function (s) { var c = (s.category || '').trim() || 'Services'; (MENU[c] = MENU[c] || []).push(s); });
 
-  /* ---- title / meta / schema ---- */
+  /* ---- title / meta / schema / canonical / social (SEO) ---- */
   var cityText = d.city || '';
   document.title = d.name + (d.tagline ? ' — ' + d.tagline : '') + (cityText ? ' | ' + cityText : '');
-  document.querySelector('meta[name="description"]').setAttribute('content', (d.about || (d.name + ' — book online.')).slice(0, 160));
+  var metaDesc = (d.about || (d.name + (cityText ? ' in ' + cityText : '') + ' — book online.')).replace(/\s+/g, ' ').trim().slice(0, 160);
+  document.querySelector('meta[name="description"]').setAttribute('content', metaDesc);
+
+  /* One canonical URL per salon (the salon's own subdomain), so the same salon
+     served at /s/<slug>, ?s=<slug> and <name>.salonvine.com is not treated as
+     three duplicate pages by search engines. */
+  var canonical = 'https://' + String(d.slug || currentSlug()).replace(/-/g, '') + '.salonvine.com/';
+  var ogImage = d.heroImage || d.logo || (STOCK_BASE + 'stock-hero-bright.jpg');
+
+  function setMetaTag(attr, key, val) {
+    if (!val) { return; }
+    var el = document.head.querySelector('[' + attr + '="' + key + '"]');
+    if (!el) { el = document.createElement('meta'); el.setAttribute(attr, key); document.head.appendChild(el); }
+    el.setAttribute('content', val);
+  }
+  var canEl = document.head.querySelector('link[rel="canonical"]');
+  if (!canEl) { canEl = document.createElement('link'); canEl.setAttribute('rel', 'canonical'); document.head.appendChild(canEl); }
+  canEl.setAttribute('href', canonical);
+
+  setMetaTag('property', 'og:type', 'website');
+  setMetaTag('property', 'og:title', document.title);
+  setMetaTag('property', 'og:description', metaDesc);
+  setMetaTag('property', 'og:url', canonical);
+  setMetaTag('property', 'og:image', ogImage);
+  setMetaTag('property', 'og:site_name', d.name);
+  setMetaTag('name', 'twitter:card', 'summary_large_image');
+  setMetaTag('name', 'twitter:title', document.title);
+  setMetaTag('name', 'twitter:description', metaDesc);
+  setMetaTag('name', 'twitter:image', ogImage);
+
   try {
-    var ld = { '@context': 'https://schema.org', '@type': 'HairSalon', 'name': d.name, 'url': location.href.split('#')[0] };
+    var ld = { '@context': 'https://schema.org', '@type': 'HairSalon', 'name': d.name, 'url': canonical };
+    if (metaDesc) { ld.description = metaDesc; }
+    if (ogImage) { ld.image = ogImage; }
     if (d.phone) { ld.telephone = d.phone; }
     if (d.address) { ld.address = d.address; }
+    if (cityText) { ld.areaServed = cityText; }
+    ld.priceRange = '$$';
+    var DOW = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    var oh = (d.hours || []).filter(function (h) { return h && !h.closed && h.opens && h.closes; })
+      .map(function (h) { return { '@type': 'OpeningHoursSpecification', 'dayOfWeek': DOW[Number(h.weekday)], 'opens': h.opens, 'closes': h.closes }; });
+    if (oh.length) { ld.openingHoursSpecification = oh; }
     var same = [d.instagram ? 'https://www.instagram.com/' + d.instagram + '/' : null, d.facebook].filter(Boolean);
     if (same.length) { ld.sameAs = same; }
     var sc = document.createElement('script'); sc.type = 'application/ld+json'; sc.textContent = JSON.stringify(ld); document.head.appendChild(sc);
@@ -654,7 +721,7 @@ function build(d) {
 
   /* ---- hero ---- */
   $('heroEyebrow').textContent = d.tagline || 'Welcome';
-  $('heroTitle').innerHTML = d.heroTitle ? String(d.heroTitle).replace(/<(?!\/?em>)[^>]*>/g, '') : 'Beauty, crafted with <em>intention</em>.';
+  $('heroTitle').innerHTML = d.heroTitle ? String(d.heroTitle).replace(/<(?!\/?em>)[^>]*>/g, '') : ('Welcome to ' + esc(d.name || 'our salon'));
   $('heroSub').textContent = d.about || ('Welcome to ' + d.name + '. Book your next appointment online in under a minute.');
   $('heroCities').innerHTML = cityText ? '<b>' + esc(cityText) + '</b>' : '';
   var photos = (d.photos || []).filter(Boolean);
@@ -728,6 +795,7 @@ function build(d) {
   var links = [];
   if (d.address) { links.push(['Directions', 'https://maps.google.com/?q=' + encodeURIComponent(d.address)]); }
   if (d.phone) { links.push([d.phone, 'tel:' + String(d.phone).replace(/[^\d+]/g, '')]); }
+  if (d.phone) { links.push(['Text us', 'sms:' + String(d.phone).replace(/[^\d+]/g, '')]); }
   if (d.instagram) { links.push(['Instagram', 'https://www.instagram.com/' + d.instagram + '/']); }
   var card = el('div', 'loc');
   card.innerHTML = '<p class="city">' + esc(cityText || 'Our salon') + '</p><h3>' + esc(d.name) + '</h3>' +
@@ -800,7 +868,35 @@ document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { cl
    BOOKING WIZARD — real openings, real bookings
    ============================================================ */
 function setupBooking(services, tz) {
-  var state = { services: [], stylist: null, date: null, slot: null, cat: null };
+  var state = { services: [], stylist: null, date: null, slot: null, cat: null, products: [] };
+
+  /* ---- checkout add-ons (take-home products) ---- */
+  function renderAddons() {
+    var wrap = $('addons'), grid = $('addonGrid');
+    if (!wrap || !grid) { return; }
+    if (!PRODUCTS.length) { wrap.hidden = true; return; }
+    wrap.hidden = false;
+    grid.innerHTML = '';
+    /* A checkout upsell stays short — show a handful, keep the rest out of the way. */
+    PRODUCTS.slice(0, 6).forEach(function (p) {
+      var sel = state.products.some(function (x) { return x.id === p.id; });
+      var card = el('button', 'addon' + (sel ? ' sel' : ''));
+      card.type = 'button';
+      card.innerHTML = '<span class="pimg">' + (p.image ? '<img src="' + esc(p.image) + '" alt="' + esc(p.name) + '" loading="lazy">' : '✦') + '</span>' +
+        '<span class="pmeta"><span class="pn">' + esc(p.name) + '</span><span class="pp">' + esc(money(p.price)) + '</span></span>' +
+        '<span class="ptick" aria-hidden="true">✓</span>';
+      card.addEventListener('click', function () {
+        var i = state.products.findIndex(function (x) { return x.id === p.id; });
+        if (i === -1) { state.products.push(p); } else { state.products.splice(i, 1); }
+        renderAddons();
+      });
+      grid.appendChild(card);
+    });
+    $('addonPicked').textContent = state.products.length
+      ? 'Adding: ' + state.products.map(function (x) { return x.name; }).join(', ')
+      : '';
+  }
+  window._svRenderAddons = renderAddons;
   var svcWrap = $('svcCards'), to2 = $('to2'), to3 = $('to3'), bookTabs = $('bookTabs'), picked = $('picked');
   var stySel = $('f-stylist'), chip = $('withChip');
 
@@ -813,7 +909,12 @@ function setupBooking(services, tz) {
   function setStylist(st) {
     state.stylist = st || null;
     stySel.value = st ? st.id : '';
-    if (st) { $('withName').textContent = st.name; chip.classList.add('on'); } else { chip.classList.remove('on'); }
+    var av = $('withAv');
+    if (st) {
+      $('withName').textContent = st.name;
+      av.innerHTML = st.photo ? '<img src="' + esc(st.photo) + '" alt="' + esc(st.name) + '">' : esc(initials(st.name));
+      chip.classList.add('on');
+    } else { chip.classList.remove('on'); if (av) { av.innerHTML = ''; } }
     /* her menu may differ from the salon menu */
     state.services = state.services.filter(function (s) { return offered(s); });
     renderCards();
@@ -839,8 +940,12 @@ function setupBooking(services, tz) {
   function renderTabs() {
     bookTabs.innerHTML = '';
     var visible = cats.filter(function (c) { return MENU[c].some(offered); });
+    /* Keep the active category to one this stylist actually offers — even when
+       there's only one (tabs stay hidden). Otherwise, for a stylist who works
+       in a single category that isn't the menu's first, the card filter below
+       matches state.cat against a category they don't work in and shows nothing. */
+    if (visible.length && visible.indexOf(state.cat) === -1) { state.cat = visible[0]; }
     if (visible.length < 2) { return; }
-    if (visible.indexOf(state.cat) === -1) { state.cat = visible[0]; }
     visible.forEach(function (c) {
       var b = el('button', c === state.cat ? 'sel' : '', esc(c)); b.type = 'button';
       b.addEventListener('click', function () { state.cat = c; renderCards(); });
@@ -957,6 +1062,7 @@ function setupBooking(services, tz) {
       '<div><b>Date</b>' + esc(dateInTz(state.slot.starts_at, tz)) + '</div>' +
       '<div><b>Time</b>' + esc(clockTz(state.slot.starts_at, tz)) + '</div>' +
       '<div><b>With</b>' + esc(who) + '</div>';
+    renderAddons();
     goStep(3);
   });
 
@@ -973,10 +1079,14 @@ function setupBooking(services, tz) {
     if (!name || reachBad) { return; }
     if (!state.slot) { goStep(2); return; }
     submitBtn.textContent = 'Booking…'; submitBtn.disabled = true;
+    var note = val('f-notes');
+    if (state.products.length) {
+      note = (note ? note + '\n\n' : '') + 'Take-home products: ' + state.products.map(function (x) { return x.name; }).join(', ');
+    }
     salonRow().then(function (s) {
       return rpc('sv_book', {
         p_salon_id: s.id, p_stylist_id: state.slot.stylist_id, p_service_ids: state.services.map(function (x) { return x.id; }),
-        p_starts_at: state.slot.starts_at, p_client_name: name, p_client_email: email || null, p_client_phone: phone || null, p_client_note: val('f-notes') || null
+        p_starts_at: state.slot.starts_at, p_client_name: name, p_client_email: email || null, p_client_phone: phone || null, p_client_note: note || null
       }, 15000);
     }).then(function (rows) {
       var bk = rows && rows[0];
@@ -988,10 +1098,34 @@ function setupBooking(services, tz) {
       $('cText').textContent = confirmed
         ? (email ? 'A confirmation is on its way to ' + email + '.' : 'Your appointment is confirmed.') + ' We\'ll send a reminder the day before.'
         : who.split(' ')[0] + ' confirms each request personally — you\'ll hear back' + (email ? ' at ' + email : '') + ' shortly.';
-      $('cRef').textContent = 'Reference  ' + String(bk.id || '').replace(/-/g, '').slice(0, 6).toUpperCase();
-      $('cFoot').textContent = 'Need to change anything? ' + (SITE.phone ? 'Call us at ' + SITE.phone + '.' : 'Reply to your confirmation email.');
-      goStep(4);
-      $('book').scrollIntoView({ behavior: 'smooth' });
+      $('cRef').textContent = 'Reference  ' + String(bk.appointment_id || bk.id || '').replace(/-/g, '').slice(0, 6).toUpperCase();
+      /* where to go — show the salon address with a one-tap map link */
+      var cw = $('cWhere');
+      if (SITE.address) {
+        cw.innerHTML = '<span class="cwlabel">Where</span> ' + esc(SITE.address) +
+          ' · <a href="https://maps.google.com/?q=' + encodeURIComponent(SITE.address) + '" target="_blank" rel="noopener">Get directions ↗</a>';
+        cw.hidden = false;
+      } else { cw.hidden = true; }
+      var telNum = SITE.phone ? String(SITE.phone).replace(/[^\d+]/g, '') : '';
+      $('cFoot').innerHTML = SITE.phone
+        ? 'Need to change anything? <a href="tel:' + telNum + '">Call</a> or <a href="sms:' + telNum + '">text us</a> at ' + esc(SITE.phone) + '.'
+        : 'Need to change anything? Reply to your confirmation email.';
+
+      /* Deposit hand-off: the booking is already saved, so this never blocks
+         it. If this stylist/salon takes a deposit, we snapshot the confirmation
+         and send the client to Stripe; on return we restore it (see load()). */
+      var apptId = String(bk.appointment_id || bk.id || '');
+      try {
+        sessionStorage.setItem('sv_conf_' + apptId, JSON.stringify({
+          cHead: $('cHead').innerHTML, cSummary: $('cSummary').textContent,
+          cText: $('cText').textContent, cRef: $('cRef').textContent,
+          cWhere: cw.hidden ? null : cw.innerHTML, cFoot: $('cFoot').innerHTML
+        }));
+      } catch (e) {}
+      maybeDeposit(SITE.slug, apptId, name, email, function () {
+        goStep(4);
+        $('book').scrollIntoView({ behavior: 'smooth' });
+      });
     }).catch(function (err) {
       var taken = /taken|overlap|conflict|available|exclusion/i.test(err.message);
       formErr.textContent = taken ? 'That time was just taken — please go back and pick another.' : 'That didn\'t go through (' + err.message + '). Please try again in a moment.';
@@ -1010,6 +1144,73 @@ function showNotFound(title, text) {
   $('loading').classList.add('gone');
   $('notfound').classList.add('show');
 }
+/* Retail products for the checkout add-on upsell. Read through a server-side
+   endpoint (the product table isn't public), best-effort — a failure just means
+   no add-ons shown, never a broken booking page. */
+function fetchProducts(slug) {
+  try {
+    fetch(SV_API_BASE + '/public-products?slug=' + encodeURIComponent(slug))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        PRODUCTS = (j && Array.isArray(j.products)) ? j.products.filter(function (p) { return p && p.name; }) : [];
+        if (typeof window._svRenderAddons === 'function') { window._svRenderAddons(); }
+      })
+      .catch(function () { PRODUCTS = []; });
+  } catch (e) { PRODUCTS = []; }
+}
+
+/* Ask the server whether this booking needs a deposit; if so, send the client
+   to Stripe. Best-effort with a hard timeout — a slow or failing deposit call
+   must never leave the client hanging: we just confirm the (already-saved)
+   booking. `done()` shows the normal confirmation. */
+function maybeDeposit(slug, apptId, name, email, done) {
+  var settled = false;
+  var finish = function () { if (settled) return; settled = true; done(); };
+  var to = setTimeout(finish, 6000);
+  try {
+    fetch(SV_API_BASE + '/booking-deposit', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ slug: slug, bookingId: apptId, clientEmail: email, clientName: name })
+    })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) {
+        clearTimeout(to);
+        if (!settled && j && j.depositRequired && j.url) { settled = true; window.location.href = j.url; return; }
+        finish();
+      })
+      .catch(function () { clearTimeout(to); finish(); });
+  } catch (e) { clearTimeout(to); finish(); }
+}
+
+/* Coming back from Stripe. The appointment already exists either way; we just
+   restore the confirmation the client saw before the redirect and, if paid,
+   verify server-side (never trust the query string as proof of payment). */
+function handleDepositReturn(slug) {
+  var q = new URLSearchParams(location.search);
+  var st = q.get('deposit'); if (!st) return;
+  var apptId = q.get('b') || '', cs = q.get('cs') || '';
+  var snap = null; try { snap = JSON.parse(sessionStorage.getItem('sv_conf_' + apptId) || 'null'); } catch (e) {}
+  function showConfirmed(lead) {
+    document.querySelectorAll('.rv').forEach(function (x) { x.classList.add('in'); });
+    if (snap) {
+      $('cHead').innerHTML = snap.cHead; $('cSummary').textContent = snap.cSummary;
+      $('cText').textContent = snap.cText; $('cRef').textContent = snap.cRef;
+      if (snap.cWhere) { $('cWhere').innerHTML = snap.cWhere; $('cWhere').hidden = false; }
+      $('cFoot').innerHTML = snap.cFoot;
+    } else { $('cHead').innerHTML = 'You\'re booked in.'; }
+    if (lead) { $('cText').textContent = lead + ' ' + ($('cText').textContent || ''); }
+    document.querySelectorAll('.pane').forEach(function (p) { p.classList.remove('active'); });
+    var p4 = document.querySelector('.pane[data-pane="4"]'); if (p4) { p4.classList.add('active'); }
+    var bk = document.getElementById('book'); if (bk) { bk.scrollIntoView(); }
+  }
+  if (st === 'cancelled') { showConfirmed('Your appointment is held — you can pay the deposit later or in person.'); return; }
+  if (st === 'paid' && apptId && cs) {
+    showConfirmed('Deposit received — thank you!');
+    fetch(SV_API_BASE + '/deposit-confirm?slug=' + encodeURIComponent(slug) + '&bookingId=' + encodeURIComponent(apptId) + '&session_id=' + encodeURIComponent(cs))
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () {});
+  }
+}
+
 (function load() {
   var slug = currentSlug();
   if (!slug) { showNotFound(); return; }
@@ -1020,6 +1221,8 @@ function showNotFound(title, text) {
     build(d);
     $('page').hidden = false;
     $('loading').classList.add('gone');
+    fetchProducts(slug);
+    handleDepositReturn(slug);
   }).catch(function (e) {
     if (window.console) { console.error('site load failed', e); }
     showNotFound('We couldn\'t load this salon right now', 'Please refresh in a moment. If it keeps happening, the salon can reach Salon Vine support.');
