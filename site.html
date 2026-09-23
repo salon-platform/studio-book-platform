@@ -561,7 +561,7 @@ function initials(name) { return String(name || '').split(' ').map(function (w) 
 function money(cents, from) {
   if (cents === null || cents === undefined) { return ''; }
   var n = Number(cents);
-  if (!n) { return from ? 'by consult' : 'Free'; }
+  if (!n) { return from ? 'by consult' : ''; }   /* no price set = just the name, never "Free" */
   var whole = Math.floor(n / 100), c = n % 100;
   var txt = '$' + whole + (c ? '.' + (c < 10 ? '0' : '') + c : '');
   return from ? 'from ' + txt : txt;

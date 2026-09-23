@@ -286,8 +286,9 @@
           <input type="text" id="instagram" maxlength="40" placeholder="@yoursalon">
         </div>
         <div class="field">
-          <label for="hours">Hours (optional)</label>
-          <input type="text" id="hours" maxlength="120" placeholder="e.g. Tue–Sat 9–6">
+          <label for="hours">Opening hours</label>
+          <input type="text" id="hours" maxlength="120" placeholder="e.g. Tue–Sat 9–6, or Mon–Fri 9am–7pm, Sat 9–3">
+          <p class="hint" style="margin:4px 0 0;font-size:.82rem">These become the times clients can book. You can fine-tune them per stylist in your portal.</p>
         </div>
       </div>
 
@@ -374,6 +375,7 @@
         </ul>
         <p class="trial-err" id="trialErr" style="display:none;color:#b3261e;font-size:.88rem;margin:4px 0 0"></p>
         <p style="font-size:.9rem">Check your email — your owner login invite is on its way. Once you've set a password, manage bookings and your team any time at <a id="portalLink" href="#" style="text-decoration:underline">your salon portal</a>.</p>
+        <label id="trialAgreeRow" style="display:flex;gap:10px;align-items:flex-start;font-size:.88rem;margin:14px 0 6px;cursor:pointer;text-align:left"><input type="checkbox" id="trialAgree" style="margin-top:3px;flex:none"><span>I agree to the <a href="/terms" target="_blank" rel="noopener" style="text-decoration:underline">Terms of Service</a>: 30 days free, then my plan bills monthly until I cancel, and <strong>all payments are final — no refunds</strong>.</span></label>
         <div class="success-actions">
           <button type="button" class="btn btn-accent" id="startTrialBtn" style="font-size:1rem;padding:16px 30px">Start my 30-day free trial</button>
           <a class="btn btn-primary" id="viewSiteBtn" target="_blank" rel="noopener">View my site</a>
@@ -753,7 +755,7 @@ function buildSummary() {
     ['Hours', hours ? esc(hours) : '<span style="color:var(--ink-soft)">—</span>'],
     ['Instagram', instagram ? '@' + esc(instagram) : '<span style="color:var(--ink-soft)">—</span>'],
     ['Photos', state.photos.length ? '<span class="sum-thumbs">' + thumbs + '</span>' : '<span style="color:var(--ink-soft)">Add later</span>'],
-    ['Your link', '<span class="sum-url">salonvine.com/s/' + esc(slug) + '</span>']
+    ['Your link', '<span class="sum-url">' + esc(slug.replace(/-/g, '')) + '.salonvine.com</span>']
   ];
   document.getElementById('sumTable').innerHTML = rows.map(function (r) {
     return '<div class="sum-row"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>';
@@ -970,8 +972,20 @@ function showSuccess(site, uploaded) {
   var salon = document.getElementById('salonName').value.trim();
   document.getElementById('successSalon').textContent = salon;
   var link = document.getElementById('liveLink');
-  link.textContent = site.url.replace(/^https?:\/\//, '');
-  link.href = site.url;
+  /* Her own address (yoursalon.salonvine.com) is added within a few minutes;
+     the /s/ link works the second the site exists, so it stays the button. */
+  var host = String(site.slug || '').replace(/-/g, '') + '.salonvine.com';
+  link.textContent = host;
+  link.href = 'https://' + host;
+  var pn = document.getElementById('photoNote');
+  var pathNote = document.getElementById('pathNote');
+  if (!pathNote) {
+    pathNote = document.createElement('p');
+    pathNote.id = 'pathNote';
+    pathNote.style.cssText = 'font-size:.85rem;margin:4px 0 0';
+    pn.parentNode.insertBefore(pathNote, pn);
+  }
+  pathNote.innerHTML = 'Your own address is being set up (a few minutes). Until then, the same site is already live at <a href="' + site.url + '" target="_blank" rel="noopener">' + site.url.replace(/^https?:\/\//, '') + '</a>.';
   document.getElementById('viewSiteBtn').href = site.url;
   var portalUrl = SV_APP + '/p/' + encodeURIComponent(site.slug);
   document.getElementById('portalLink').href = portalUrl;
@@ -1004,6 +1018,7 @@ function showSuccess(site, uploaded) {
     card.insertBefore(banner, liveLinkEl.nextSibling);
     if (trialBtn) { trialBtn.style.display = 'none'; }
     if (trialStep) { trialStep.style.display = 'none'; }
+    var agreeRow = document.getElementById('trialAgreeRow'); if (agreeRow) { agreeRow.style.display = 'none'; }
   } else {
     if (trialBtn) { trialBtn.style.display = ''; }
     if (trialStep) { trialStep.style.display = ''; }
@@ -1022,11 +1037,17 @@ document.getElementById('startTrialBtn').addEventListener('click', function () {
   var err = document.getElementById('trialErr');
   var slug = state.siteResult && state.siteResult.slug;
   if (!slug) { return; }
+  var agree = document.getElementById('trialAgree');
+  if (agree && !agree.checked) {
+    err.textContent = 'Tick the box to agree to the terms first.';
+    err.style.display = 'block';
+    return;
+  }
   btn.disabled = true;
   err.style.display = 'none';
   var original = btn.textContent;
   btn.textContent = 'Opening secure checkout…';
-  postFn('create-checkout-session', { slug: slug, plan: state.plan, interval: 'monthly' })
+  postFn('create-checkout-session', { slug: slug, plan: state.plan, interval: 'monthly', terms: true })
     .then(function (data) {
       if (data && data.ok && data.url) { window.location.href = data.url; return; }
       throw new Error((data && data.error) || 'Could not open checkout.');
