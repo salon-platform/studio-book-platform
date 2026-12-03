@@ -88,6 +88,29 @@ document.getElementById('year').textContent = new Date().getFullYear();
 
 var SV_APP = 'https://app.salonvine.com';
 
+/* Every server call gets a "still working" note after a few seconds and a
+   hard stop, so a slow or stuck call never leaves a frozen button.
+   opts: { slowMs, timeoutMs, onSlow }. Rejects with err.timeout = true. */
+function fetchPatient(url, init, opts) {
+  opts = opts || {};
+  var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var slowTimer = opts.onSlow ? setTimeout(opts.onSlow, opts.slowMs || 3000) : null;
+  var timedOut = false;
+  var hardTimer = setTimeout(function () { timedOut = true; if (ctrl) { ctrl.abort(); } }, opts.timeoutMs || 12000);
+  if (ctrl) { init = Object.assign({}, init, { signal: ctrl.signal }); }
+  function done() { clearTimeout(slowTimer); clearTimeout(hardTimer); }
+  return fetch(url, init).then(function (res) { done(); return res; }, function (err) {
+    done();
+    if (timedOut) { var e = new Error('timeout'); e.timeout = true; throw e; }
+    throw err;
+  });
+}
+function showMsg(msg, text, isErr) {
+  msg.className = 'login-msg' + (isErr ? ' err' : '');
+  msg.textContent = text;
+  msg.style.display = 'block';
+}
+
 /* ---------------- tabs ---------------- */
 function showPane(which) {
   var staff = which === 'staff';
@@ -135,11 +158,11 @@ document.getElementById('forgotLink').addEventListener('click', function (e) {
   }
   msg.textContent = 'Sending…';
   msg.style.display = 'block';
-  fetch(SV_APP + '/.netlify/functions/forgot-password', {
+  fetchPatient(SV_APP + '/.netlify/functions/forgot-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ slug: slug, email: email })
-  }).then(function () {
+  }, { timeoutMs: 15000 }).then(function () {
     msg.textContent = 'If that account exists, a reset link is on its way to ' + email + '. It works for 1 hour.';
   }).catch(function () {
     msg.classList.add('err');
@@ -167,65 +190,82 @@ document.getElementById('staffForm').addEventListener('submit', function (e) {
   btn.disabled = true;
   btn.textContent = 'Logging in…';
 
-  fetch(SV_APP + '/.netlify/functions/login', {
+  fetchPatient(SV_APP + '/.netlify/functions/login', {
     method: 'POST',
     credentials: 'include',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ slug: slug, email: email, password: password })
+  }, {
+    slowMs: 3000,
+    timeoutMs: 10000,
+    onSlow: function () {
+      btn.textContent = 'Still logging in…';
+      showMsg(msg, 'Still working on it — this can take a few extra seconds the first time today.', false);
+    }
   }).then(function (res) {
     return res.json().catch(function () { return {}; }).then(function (data) {
       if (res.ok && data && data.ok) {
         btn.textContent = 'Welcome back ✓';
+        msg.style.display = 'none';
         window.location.href = SV_APP + '/p/' + encodeURIComponent(data.slug || slug);
         return;
       }
       throw new Error((data && data.error) ||
-        (res.status === 401 ? 'That email or password doesn’t match. Double-check and try again.'
-                            : 'Login failed (HTTP ' + res.status + ').'));
+        (res.status === 401 ? 'Invalid email or password.'
+                            : 'Login failed (HTTP ' + res.status + '). Please try again.'));
     });
   }).catch(function (err) {
-    msg.classList.add('err');
-    msg.textContent = err && err.message ? err.message : 'Something went wrong — please try again.';
-    msg.style.display = 'block';
+    var text = err && err.timeout
+      ? 'That took too long — our server didn’t answer. Check your connection and tap Log in to try again.'
+      : (err && err.message && err.message !== 'Failed to fetch' ? err.message
+         : 'Couldn’t reach Salon Vine — check your connection and try again.');
+    showMsg(msg, text, true);
     btn.disabled = false;
     btn.textContent = 'Log in';
   });
 });
 
 /* ---------------- find-your-site lookup (unchanged behavior) ---------------- */
-document.getElementById('findForm').addEventListener('submit', async (e) => {
+document.getElementById('findForm').addEventListener('submit', function (e) {
   e.preventDefault();
-  const btn = document.getElementById('findBtn');
-  const msg = document.getElementById('findMsg');
+  var btn = document.getElementById('findBtn');
+  var msg = document.getElementById('findMsg');
   btn.disabled = true;
-  btn.textContent = 'Looking...';
+  btn.textContent = 'Looking…';
   msg.style.display = 'none';
-  msg.className = 'login-msg';
 
-  try {
-    const res = await fetch('https://salonvine-app.netlify.app/.netlify/functions/find-site-proxy', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: document.getElementById('lookupEmail').value.trim() })
-    });
-    const raw = await res.json();
-    const data = raw && raw.found ? { siteUrl: raw.url, salonName: raw.salonName } : raw;
-    if (res.ok && data.siteUrl) {
-      // Instant sites (salonvine.com/s/<slug>) are single-page — go straight
-      // there. Standalone client sites keep their /portal.html staff portal.
-      const dest = data.siteUrl.includes('/s/') ? data.siteUrl : `${data.siteUrl}/portal.html`;
-      window.location.href = dest;
-      return;
+  fetchPatient(SV_APP + '/.netlify/functions/find-site-proxy', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: document.getElementById('lookupEmail').value.trim() })
+  }, {
+    slowMs: 3000,
+    timeoutMs: 12000,
+    onSlow: function () {
+      btn.textContent = 'Still looking…';
+      showMsg(msg, 'Still looking — almost there.', false);
     }
-    msg.style.display = 'block';
-    msg.textContent = data.error || "We couldn't find a site for that email.";
-  } catch (err) {
-    msg.style.display = 'block';
-    msg.textContent = 'Something went wrong — please try again.';
-  } finally {
+  }).then(function (res) {
+    return res.json().catch(function () { return {}; }).then(function (raw) {
+      var data = raw && raw.found ? { siteUrl: raw.url, salonName: raw.salonName } : raw;
+      if (res.ok && data && data.siteUrl) {
+        btn.textContent = 'Found it ✓';
+        /* Instant sites (salonvine.com/s/<slug>) are single-page — go straight
+           there. Standalone client sites keep their /portal.html staff portal. */
+        window.location.href = data.siteUrl.indexOf('/s/') !== -1 ? data.siteUrl : data.siteUrl + '/portal.html';
+        return;
+      }
+      throw new Error((data && data.error) || 'We couldn’t find a site for that email. Try the email you signed up with.');
+    });
+  }).catch(function (err) {
+    var text = err && err.timeout
+      ? 'That took too long — tap the button to try again.'
+      : (err && err.message && err.message !== 'Failed to fetch' ? err.message
+         : 'Couldn’t reach Salon Vine — check your connection and try again.');
+    showMsg(msg, text, true);
     btn.disabled = false;
     btn.textContent = 'Take me to my site';
-  }
+  });
 });
 </script>
 

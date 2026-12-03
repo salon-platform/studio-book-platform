@@ -191,6 +191,8 @@
 
   <div class="wiz-card">
 
+    <p class="restored-note" id="restoredNote" style="display:none;font-size:.85rem;margin:0 0 16px;padding:10px 14px;border-radius:8px;background:var(--cream2);color:var(--ink-soft)">We saved your progress from last time, so you can pick up where you left off. <button type="button" id="startOverBtn" style="background:none;border:none;padding:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit">Start over</button></p>
+
     <!-- ================= STEP 1 — Your info ================= -->
     <section class="wiz-panel active" id="step1">
       <h3>Your info</h3>
@@ -213,14 +215,14 @@
         <button type="button" class="wplan" data-plan="elite">
           <div class="wp-name">Studio Elite</div>
           <div class="wp-price">$59<span>/mo</span></div>
-          <div class="wp-desc">Everything in Pro plus full booking calendar when it launches.</div>
+          <div class="wp-desc">Everything in Pro, with no limit on your team size.</div>
           <span class="wp-free">30 days free</span>
         </button>
       </div>
       <div class="wplans-note" style="padding:14px 16px;border:1px solid var(--line);border-radius:8px;background:var(--cream2)">
         <div style="font-size:.8rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:6px">How billing works</div>
         <ul style="margin:0;padding-left:18px;font-size:.86rem;color:var(--ink-soft);line-height:1.7">
-          <li><strong style="color:var(--ink)">$0 today.</strong> Your first 30 days are free. We take a card to hold your plan — nothing is charged until day 31.</li>
+          <li><strong style="color:var(--ink)">$0 today.</strong> Your first 30 days are free. Right after your site goes live, you add a card on Stripe’s secure page to start the trial — nothing is charged until day 31.</li>
           <li>On day 31 your plan renews monthly at the price above. No setup fee, no contract.</li>
           <li>Cancel anytime from your portal in two clicks. Cancel before day 31 and you are never charged a cent.</li>
         </ul>
@@ -340,7 +342,7 @@
         <button type="button" class="wiz-back" data-back="3">&larr; Back</button>
         <button type="button" class="btn btn-accent" id="createBtn" style="font-size:.95rem;padding:17px 28px">Create my site</button>
       </div>
-      <p class="go-fineprint" id="goFineprint">Your site goes live free. Next you’ll start a 30-day free trial — cancel before day 31 and you’re never charged. By continuing you agree to Salon Vine's <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
+      <p class="go-fineprint" id="goFineprint">No card on this step — tapping <strong>Create my site</strong> puts your site live right away. On the next screen you’ll add a card on Stripe’s secure checkout to start your 30-day free trial. Nothing is charged until day 31, and cancelling before then costs nothing. By continuing you agree to Salon Vine's <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.</p>
     </section>
 
     <!-- ================= PROGRESS ================= -->
@@ -368,13 +370,13 @@
         <p id="photoNote" style="display:none;font-size:.85rem"></p>
         <ul class="next-steps" id="nextSteps">
           <li><span class="ns-ico">1</span><span><strong>Start your 30-day free trial</strong> — this keeps your site and portal switched on. Nothing is charged for 30 days, and cancelling before day 31 costs you nothing.</span></li>
-          <li><span class="ns-ico">2</span><span><strong>Check your email</strong> — your owner login invite is on its way. Set your password and you're in.</span></li>
+          <li><span class="ns-ico">2</span><span><strong>Check your email</strong> — your login invite is on its way. Tap the link in it to set your password. After that, log in any time at <a href="/login" style="text-decoration:underline">salonvine.com/login</a> with your salon name, email and password.</span></li>
           <li><span class="ns-ico">3</span><span><strong>Share your link</strong> — text it to regulars, pin it on Google.</span><button type="button" class="ns-copy" id="copyLinkBtn">Copy link</button></li>
           <li><span class="ns-ico">4</span><span><strong>Add it to your Instagram bio</strong> — it's made for the "link in bio" spot.</span></li>
           <li><span class="ns-ico">5</span><span><strong>Watch your inbox</strong> — booking requests from your site arrive by email.</span></li>
         </ul>
         <p class="trial-err" id="trialErr" style="display:none;color:#b3261e;font-size:.88rem;margin:4px 0 0"></p>
-        <p style="font-size:.9rem">Check your email — your owner login invite is on its way. Once you've set a password, manage bookings and your team any time at <a id="portalLink" href="#" style="text-decoration:underline">your salon portal</a>.</p>
+        <p style="font-size:.9rem">No invite email after 5 minutes? Check spam, or go to <a href="/login" style="text-decoration:underline">salonvine.com/login</a> and tap “Forgot password” to get a fresh link. Your portal is <a id="portalLink" href="#" style="text-decoration:underline">here</a> once you’re signed in.</p>
         <label id="trialAgreeRow" style="display:flex;gap:10px;align-items:flex-start;font-size:.88rem;margin:14px 0 6px;cursor:pointer;text-align:left"><input type="checkbox" id="trialAgree" style="margin-top:3px;flex:none"><span>I agree to the <a href="/terms" target="_blank" rel="noopener" style="text-decoration:underline">Terms of Service</a>: 30 days free, then my plan bills monthly until I cancel, and <strong>all payments are final — no refunds</strong>.</span></label>
         <div class="success-actions">
           <button type="button" class="btn btn-accent" id="startTrialBtn" style="font-size:1rem;padding:16px 30px">Start my 30-day free trial</button>
@@ -466,6 +468,8 @@ document.querySelectorAll('.wplan').forEach(function (b) {
 /* ---------------- step navigation ---------------- */
 var STEP_IDS = ['step1', 'step2', 'step3', 'step4'];
 function showPanel(id) {
+  if (STEP_IDS.indexOf(id) !== -1 && typeof currentStep !== 'undefined') { currentStep = id; if (typeof saveSoon === 'function') { saveSoon(); } }
+  else { var rn = document.getElementById('restoredNote'); if (rn) { rn.style.display = 'none'; } }
   document.querySelectorAll('.wiz-panel').forEach(function (s) {
     s.classList.toggle('active', s.id === id);
   });
@@ -720,6 +724,7 @@ function renderPhotos() {
     grid.appendChild(add);
   }
   document.getElementById('photoHint').textContent = state.photos.length + ' of ' + MAX_PHOTOS + ' photos added';
+  saveSoon();
 }
 
 /* ---------------- slug ---------------- */
@@ -768,17 +773,31 @@ function esc(s) {
 }
 
 /* ---------------- backend calls ---------------- */
-function postFn(fn, payload) {
-  /* JSON POST to a salonvine-app serverless function (CORS-enabled) */
+function postFn(fn, payload, opts) {
+  /* JSON POST to a salonvine-app serverless function (CORS-enabled).
+     opts: { timeoutMs, slowMs, onSlow } — a stuck call fails with a clear
+     message instead of hanging, and long ones can say "still working". */
+  opts = opts || {};
+  var ctrl = (typeof AbortController === 'function') ? new AbortController() : null;
+  var timedOut = false;
+  var slowTimer = opts.onSlow ? setTimeout(opts.onSlow, opts.slowMs || 3000) : null;
+  var hardTimer = setTimeout(function () { timedOut = true; if (ctrl) { ctrl.abort(); } }, opts.timeoutMs || 20000);
+  function done() { clearTimeout(slowTimer); clearTimeout(hardTimer); }
   return fetch(SV_FN + fn, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload)
+    body: JSON.stringify(payload),
+    signal: ctrl ? ctrl.signal : undefined
   }).then(function (res) {
+    done();
     return res.json().catch(function () { return {}; }).then(function (data) {
       if (!res.ok) { throw new Error((data && data.error) || ('HTTP ' + res.status)); }
       return data;
     });
+  }, function (err) {
+    done();
+    if (timedOut) { throw new Error('Our server took too long to answer. Please try again.'); }
+    throw err;
   });
 }
 
@@ -817,19 +836,25 @@ function applyPromo() {
   var btn = document.getElementById('promoApply');
   btn.disabled = true;
   setPromoMsg('Checking…', '');
-  postFn('promo-check', { code: code }).then(function (data) {
+  postFn('promo-check', { code: code }, {
+    timeoutMs: 10000, slowMs: 3000,
+    onSlow: function () { setPromoMsg('Still checking…', ''); }
+  }).then(function (data) {
     if (data && data.valid && data.promo) {
-      state.promo = String(data.promo.code || code).toUpperCase();
-      state.promoInfo = data.promo;
-      var free = data.promo.kind === 'comp';
-      setPromoMsg('✓ ' + (data.promo.label || 'Code applied') + (free ? ' — your site is free, no card needed.' : ''), 'ok');
+      /* server returns { promo:'CODE', kind, label } (older builds nested it) */
+      var info = (typeof data.promo === 'object') ? data.promo
+        : { code: data.promo, kind: data.kind || (data.comp ? 'comp' : ''), label: data.label || '' };
+      state.promo = String(info.code || code).toUpperCase();
+      state.promoInfo = info;
+      var free = info.kind === 'comp';
+      setPromoMsg('✓ ' + (info.label || 'Code applied') + (free ? ' — your site is free, no card needed.' : ''), 'ok');
     } else {
       state.promo = ''; state.promoInfo = null;
       setPromoMsg('That code isn’t valid. You can still go live free and start your trial.', 'bad');
     }
   }).catch(function () {
     state.promo = ''; state.promoInfo = null;
-    setPromoMsg('Couldn’t check that code right now — try again in a moment.', 'bad');
+    setPromoMsg('Couldn’t check that code right now — tap Apply to try again.', 'bad');
   }).then(function () { btn.disabled = false; });
 }
 document.getElementById('promoApply').addEventListener('click', applyPromo);
@@ -884,7 +909,10 @@ function submitAll() {
 
   var sitePromise = state.siteResult
     ? Promise.resolve(state.siteResult) /* retry after photos-only failure */
-    : postFn('signup-proxy', payload).then(function (data) {
+    : postFn('signup-proxy', payload, {
+        timeoutMs: 45000, slowMs: 8000,
+        onSlow: function () { setProg(1, 'doing', 'Creating your site — still working, hang tight…'); }
+      }).then(function (data) {
         if (!data || !data.ok || !data.slug) {
           throw new Error((data && data.error) || 'Unexpected response from server');
         }
@@ -894,6 +922,7 @@ function submitAll() {
   sitePromise.then(function (site) {
     state.siteResult = site;
     state.leadSaved = true;
+    clearSaved();   /* site exists — the half-filled form is no longer needed */
     /* Also log to the legacy pipeline (partner's Signups sheet). Our
        backend de-dupes its mirrored copy, so this never double-counts. */
     try {
@@ -949,7 +978,7 @@ function uploadPhotos(slug) {
     chain = chain.then(function () {
       if (p.status === 'done') { done++; return; } /* already uploaded on a prior try */
       p.status = 'uploading';
-      return postFn('site-photo-proxy', { slug: slug, n: i + 1, data: p.dataUrl })
+      return postFn('site-photo-proxy', { slug: slug, n: i + 1, data: p.dataUrl }, { timeoutMs: 30000 })
         .then(function (d) {
           if (d && d.ok) { p.status = 'done'; done++; }
           else { p.status = 'failed'; failed++; }
@@ -1047,7 +1076,7 @@ document.getElementById('startTrialBtn').addEventListener('click', function () {
   err.style.display = 'none';
   var original = btn.textContent;
   btn.textContent = 'Opening secure checkout…';
-  postFn('create-checkout-session', { slug: slug, plan: state.plan, interval: 'monthly', terms: true })
+  postFn('create-checkout-session', { slug: slug, plan: state.plan, interval: 'monthly', terms: true }, { timeoutMs: 20000 })
     .then(function (data) {
       if (data && data.ok && data.url) { window.location.href = data.url; return; }
       throw new Error((data && data.error) || 'Could not open checkout.');
@@ -1082,6 +1111,111 @@ document.getElementById('copyLinkBtn').addEventListener('click', function () {
     flash(ok);
   }
 });
+
+/* ---------------- keep progress across reloads ----------------
+   Everything typed is saved in this browser as you go, so a refresh, a
+   dropped connection or a phone reloading the tab never costs the form.
+   Cleared once the site is created, or with "Start over". */
+var SAVE_KEY = 'sv_signup_v1';
+var FIELD_IDS = ['salonName', 'ownerName', 'email', 'phone', 'oldSiteUrl', 'tagline', 'instagram', 'hours', 'promoCode'];
+var currentStep = 'step1';
+var restoring = false;
+var stopSaving = false;
+
+function snapshot() {
+  var fields = {};
+  FIELD_IDS.forEach(function (id) { var el = document.getElementById(id); if (el) { fields[id] = el.value; } });
+  var chips = [];
+  document.querySelectorAll('#svcPicker .svc-chip').forEach(function (chip) {
+    var inp = chip.querySelector('input');
+    chips.push({ name: chip.dataset.name, on: chip.classList.contains('on'), custom: !!chip.dataset.custom, price: inp ? inp.value : '' });
+  });
+  return {
+    v: 1, at: Date.now(), step: currentStep,
+    plan: state.plan, theme: state.theme, accent: state.accent, accentManual: state.accentManual,
+    fields: fields, chips: chips,
+    photos: state.photos.map(function (p) { return { dataUrl: p.dataUrl, kb: p.kb }; })
+  };
+}
+var saveTimer = null;
+function saveSoon() {
+  if (restoring) { return; }
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 250);
+}
+function saveNow() {
+  if (restoring || stopSaving || state.siteResult) { return; }
+  var snap = snapshot();
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(snap)); }
+  catch (e) {
+    /* photos can be too big for browser storage — keep everything else */
+    try { snap.photos = []; snap.photosDropped = true; localStorage.setItem(SAVE_KEY, JSON.stringify(snap)); } catch (e2) {}
+  }
+}
+function clearSaved() { clearTimeout(saveTimer); try { localStorage.removeItem(SAVE_KEY); } catch (e) {} }
+
+function restoreSaved() {
+  var raw = null;
+  try { raw = localStorage.getItem(SAVE_KEY); } catch (e) { return; }
+  if (!raw) { return; }
+  var snap;
+  try { snap = JSON.parse(raw); } catch (e) { clearSaved(); return; }
+  if (!snap || snap.v !== 1) { return; }
+  if (Date.now() - (snap.at || 0) > 14 * 24 * 3600 * 1000) { clearSaved(); return; }  /* stale after 2 weeks */
+  restoring = true;
+  try {
+    var urlPlan = new URLSearchParams(window.location.search).get('plan');
+    if (!urlPlan && /^(studio|pro|elite)$/.test(snap.plan)) { state.plan = snap.plan; }
+    if (THEMES[snap.theme]) { state.theme = snap.theme; }
+    if (snap.accent) { state.accent = snap.accent; }
+    state.accentManual = !!snap.accentManual;
+    var f = snap.fields || {};
+    FIELD_IDS.forEach(function (id) {
+      var el = document.getElementById(id);
+      if (!el || typeof f[id] !== 'string') { return; }
+      if (id === 'salonName' && el.value && !f[id]) { return; }   /* keep ?salon= if nothing saved */
+      el.value = f[id];
+    });
+    var picker = document.getElementById('svcPicker');
+    (snap.chips || []).forEach(function (c) {
+      if (!c || !c.name) { return; }
+      if (c.custom) { if (c.on !== false) { picker.appendChild(makeServiceChip(c.name, { on: true, custom: true, price: c.price })); } return; }
+      var chip = picker.querySelector('.svc-chip[data-name="' + String(c.name).replace(/"/g, '') + '"]');
+      if (!chip) { return; }
+      chip.classList.toggle('on', !!c.on);
+      var tog = chip.querySelector('.svc-tog'); if (tog) { tog.setAttribute('aria-pressed', c.on ? 'true' : 'false'); }
+      var inp = chip.querySelector('input'); if (inp) { inp.value = c.price || ''; }
+    });
+    state.photos = (snap.photos || []).filter(function (p) { return p && p.dataUrl; })
+      .map(function (p) { return { dataUrl: p.dataUrl, kb: p.kb, status: 'pending' }; });
+    syncPlans(); buildThemeGrid(); buildAccentRow(); renderPhotos();
+    if (snap.photosDropped) {
+      var pe = document.getElementById('photoErr');
+      pe.textContent = 'Your photos were too big to save in this browser — please add them again.';
+      pe.style.display = 'block';
+    }
+    var step = STEP_IDS.indexOf(snap.step) !== -1 ? snap.step : 'step1';
+    if (step === 'step4') { buildSummary(); }
+    var anything = step !== 'step1' || FIELD_IDS.some(function (id) { return f[id] && id !== 'salonName'; });
+    if (anything) { document.getElementById('restoredNote').style.display = 'block'; }
+    showPanel(step);
+    if (step === 'step4' && f.promoCode) { applyPromo(); }
+  } finally { restoring = false; }
+}
+
+/* every change saves (inputs, chips, theme dots, plan cards, photo add/remove) */
+document.addEventListener('input', saveSoon, true);
+document.addEventListener('change', saveSoon, true);
+document.addEventListener('click', function () { setTimeout(saveSoon, 0); }, true);
+window.addEventListener('pagehide', saveNow);
+
+document.getElementById('startOverBtn').addEventListener('click', function () {
+  stopSaving = true;
+  clearSaved();
+  window.location.href = window.location.pathname;   /* fresh form, drop ?salon= too */
+});
+
+restoreSaved();
 
 /* ---------------- tasteful confetti ---------------- */
 function confetti() {

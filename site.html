@@ -811,7 +811,7 @@ function build(d) {
   fl.push(['Book', '#book'], ['Find Us', '#locations']);
   if (d.instagram) { fl.push(['Instagram', 'https://www.instagram.com/' + d.instagram + '/']); }
   if (d.facebook) { fl.push(['Facebook', d.facebook]); }
-  fl.push(['Staff', 'https://portal.salonvine.com/p/' + encodeURIComponent(d.slug) + '/']);
+  fl.push(['Staff login', 'https://salonvine.com/login']);
   $('footNav').innerHTML = fl.map(function (k) { var ext = k[1].indexOf('http') === 0; return '<a href="' + esc(k[1]) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + '>' + esc(k[0]) + '</a>'; }).join('');
   $('footCopy').innerHTML = '&copy; ' + new Date().getFullYear() + ' ' + esc(d.name);
 
