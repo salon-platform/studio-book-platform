@@ -239,6 +239,13 @@
   .field input.errf{border-color:var(--err)}
   .field textarea{resize:vertical}
   .ferr{color:var(--err);font-size:.85rem;margin-top:14px;display:none}
+  .policy{border:1px solid var(--bronze);background:var(--cream);padding:18px 22px;margin-top:26px;font-size:.93rem;line-height:1.55}
+  .policy h4{margin:0 0 8px;font-weight:400;font-size:.7rem;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze)}
+  .policy p{margin:0 0 6px}
+  .policy .due{font-size:1.05rem;margin-bottom:10px}
+  .policy label{display:flex;gap:10px;align-items:flex-start;margin-top:10px;cursor:pointer}
+  .policy input[type=checkbox]{width:18px;height:18px;margin-top:2px;flex:none;accent-color:var(--bronze)}
+  .policy input.errf{outline:2px solid var(--err)}
   .summary{background:var(--cream);border:1px solid var(--line);padding:20px 24px;margin-bottom:28px;display:flex;flex-wrap:wrap;gap:8px 32px;font-size:.95rem}
   .summary div b{display:block;font-weight:400;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze)}
   .pane-nav{display:flex;justify-content:space-between;align-items:center;margin-top:36px;gap:14px}
@@ -449,6 +456,7 @@
               <textarea id="f-notes" rows="3" placeholder="Hair length, inspiration photos to bring, questions…"></textarea>
             </div>
           </div>
+          <div class="policy" id="policyBox" hidden aria-live="polite"></div>
           <p class="ferr" id="formErr">Please add your name and a phone number or email so we can confirm your appointment.</p>
           <div class="pane-nav">
             <button class="btn ghost" data-back="2">&larr; Back</button>
@@ -1063,8 +1071,48 @@ function setupBooking(services, tz) {
       '<div><b>Time</b>' + esc(clockTz(state.slot.starts_at, tz)) + '</div>' +
       '<div><b>With</b>' + esc(who) + '</div>';
     renderAddons();
+    loadPolicy();
     goStep(3);
   });
+
+  /* No-show protection: before the client can confirm, show exactly what it
+     costs to hold this booking — deposit, free-cancellation deadline and
+     no-show fee — straight from the salon's settings. No surprises. */
+  state.policy = null;
+  var policyReq = 0;
+  function money(c) { var n = (Number(c) || 0) / 100; return '$' + (n % 1 ? n.toFixed(2) : n.toFixed(0)); }
+  function submitLabel() {
+    var p = state.policy;
+    if (p && p.depositCents) { return 'Confirm & pay ' + money(p.depositCents) + ' deposit'; }
+    if (p && p.feeCents && p.card === 'required') { return 'Confirm & save card'; }
+    return 'Confirm Booking';
+  }
+  function renderPolicy() {
+    var box = $('policyBox'), p = state.policy;
+    submitBtn.textContent = submitLabel();
+    if (!p || !(p.depositCents || (p.feeCents && p.card !== 'off'))) { box.hidden = true; box.innerHTML = ''; return; }
+    var h = '<h4>Before you confirm</h4>';
+    if (p.depositCents) { h += '<p class="due"><b>' + money(p.depositCents) + ' deposit due now</b> to hold your appointment.</p>'; }
+    h += (p.lines || []).map(function (l) { return '<p>' + esc(l) + '</p>'; }).join('');
+    if (p.card === 'optional' && !p.depositCents) {
+      h += '<label><input type="checkbox" id="f-savecard"> <span>Save my card to hold this appointment — nothing is charged now.</span></label>';
+    }
+    h += '<label><input type="checkbox" id="f-agree"> <span>I agree to this cancellation policy.</span></label>';
+    box.innerHTML = h; box.hidden = false;
+  }
+  function loadPolicy() {
+    var mine = ++policyReq;
+    state.policy = null; renderPolicy();
+    try {
+      fetch(SV_API_BASE + '/booking-policy', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug: SITE.slug, serviceIds: state.services.map(function (x) { return x.id; }),
+          stylistId: state.slot && state.slot.stylist_id, startsAt: state.slot && state.slot.starts_at })
+      }).then(function (r) { return r.ok ? r.json() : null; })
+        .then(function (j) { if (mine !== policyReq) { return; } state.policy = j && j.policy ? j.policy : null; renderPolicy(); })
+        .catch(function () {});
+    } catch (e) {}
+  }
 
   /* step 3: book it */
   var submitBtn = $('submitBtn'), formErr = $('formErr');
@@ -1078,6 +1126,14 @@ function setupBooking(services, tz) {
     formErr.style.display = (!name || reachBad) ? 'block' : 'none';
     if (!name || reachBad) { return; }
     if (!state.slot) { goStep(2); return; }
+    var agree = $('f-agree');
+    if (agree && !agree.checked) {
+      agree.classList.add('errf');
+      formErr.textContent = 'Please tick that you agree to the cancellation policy.';
+      formErr.style.display = 'block';
+      return;
+    }
+    var saveCard = !!($('f-savecard') && $('f-savecard').checked);
     submitBtn.textContent = 'Booking…'; submitBtn.disabled = true;
     var note = val('f-notes');
     if (state.products.length) {
@@ -1122,7 +1178,7 @@ function setupBooking(services, tz) {
           cWhere: cw.hidden ? null : cw.innerHTML, cFoot: $('cFoot').innerHTML
         }));
       } catch (e) {}
-      maybeDeposit(SITE.slug, apptId, name, email, function () {
+      maybeDeposit(SITE.slug, apptId, name, email, saveCard, function () {
         goStep(4);
         $('book').scrollIntoView({ behavior: 'smooth' });
       });
@@ -1131,7 +1187,7 @@ function setupBooking(services, tz) {
       formErr.textContent = taken ? 'That time was just taken — please go back and pick another.' : 'That didn\'t go through (' + err.message + '). Please try again in a moment.';
       formErr.style.display = 'block';
       if (taken) { state.slot = null; to3.disabled = true; loadSlots(); }
-    }).finally(function () { submitBtn.textContent = 'Confirm Booking'; submitBtn.disabled = false; });
+    }).finally(function () { submitBtn.textContent = submitLabel(); submitBtn.disabled = false; });
   });
 }
 
@@ -1163,14 +1219,14 @@ function fetchProducts(slug) {
    to Stripe. Best-effort with a hard timeout — a slow or failing deposit call
    must never leave the client hanging: we just confirm the (already-saved)
    booking. `done()` shows the normal confirmation. */
-function maybeDeposit(slug, apptId, name, email, done) {
+function maybeDeposit(slug, apptId, name, email, saveCard, done) {
   var settled = false;
   var finish = function () { if (settled) return; settled = true; done(); };
-  var to = setTimeout(finish, 6000);
+  var to = setTimeout(finish, 12000);
   try {
     fetch(SV_API_BASE + '/booking-deposit', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ slug: slug, bookingId: apptId, clientEmail: email, clientName: name })
+      body: JSON.stringify({ slug: slug, bookingId: apptId, clientEmail: email, clientName: name, saveCard: !!saveCard })
     })
       .then(function (r) { return r.ok ? r.json() : null; })
       .then(function (j) {
@@ -1203,7 +1259,13 @@ function handleDepositReturn(slug) {
     var p4 = document.querySelector('.pane[data-pane="4"]'); if (p4) { p4.classList.add('active'); }
     var bk = document.getElementById('book'); if (bk) { bk.scrollIntoView(); }
   }
-  if (st === 'cancelled') { showConfirmed('Your appointment is held — you can pay the deposit later or in person.'); return; }
+  if (st === 'cancelled') { showConfirmed('You left the payment page, so nothing was charged. Your booking is saved — the salon may ask you to pay the deposit before your visit.'); return; }
+  if (st === 'card' && apptId && cs) {
+    showConfirmed('Your card is saved — nothing was charged.');
+    fetch(SV_API_BASE + '/deposit-confirm?slug=' + encodeURIComponent(slug) + '&bookingId=' + encodeURIComponent(apptId) + '&session_id=' + encodeURIComponent(cs))
+      .then(function (r) { return r.ok ? r.json() : null; }).catch(function () {});
+    return;
+  }
   if (st === 'paid' && apptId && cs) {
     showConfirmed('Deposit received — thank you!');
     fetch(SV_API_BASE + '/deposit-confirm?slug=' + encodeURIComponent(slug) + '&bookingId=' + encodeURIComponent(apptId) + '&session_id=' + encodeURIComponent(cs))
