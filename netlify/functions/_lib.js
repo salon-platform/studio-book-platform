@@ -29,7 +29,7 @@ const PLANS = {
     annualPrice: 33,
     stripePriceIdMonthly: process.env.STRIPE_PRICE_PRO_MONTHLY || null,
     stripePriceIdAnnual: process.env.STRIPE_PRICE_PRO_ANNUAL || null,
-    maxTeam: 10
+    maxTeam: 9
   },
   elite: {
     key: 'elite',
