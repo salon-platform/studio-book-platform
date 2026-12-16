@@ -99,6 +99,10 @@
 .svc-chip .svc-price{display:none;align-items:center;padding-right:6px}
 .svc-chip.on .svc-price{display:flex}
 .svc-chip .svc-price input{width:72px;border:1px solid var(--line);border-radius:14px;padding:5px 9px;font-size:.8rem;font-family:var(--sans)}
+.svc-chip .svc-price select{margin-left:4px;border:1px solid var(--line);border-radius:14px;padding:5px 6px;font-size:.8rem;font-family:var(--sans);background:#fff;color:var(--ink)}
+.hrs-quick{display:inline-flex;flex-wrap:wrap;gap:6px;margin-left:4px;vertical-align:middle}
+.hrs-quick button{border:1px solid var(--line);background:#fff;border-radius:14px;padding:4px 10px;font-size:.78rem;font-family:var(--sans);cursor:pointer;color:var(--ink)}
+.hrs-quick button:hover{border-color:var(--accent)}
 .svc-custom{display:flex;gap:8px;align-items:center;margin:2px 0 20px;flex-wrap:wrap}
 .svc-custom input{border:1px solid var(--line);border-radius:6px;padding:10px 12px;font-family:var(--sans);font-size:.86rem}
 .svc-custom .sc-name{flex:1;min-width:150px}
@@ -290,6 +294,8 @@
         <div class="field">
           <label for="hours">Opening hours</label>
           <input type="text" id="hours" maxlength="120" placeholder="e.g. Tue–Sat 9–6, or Mon–Fri 9am–7pm, Sat 9–3">
+          <p class="hint" style="margin:4px 0 0;font-size:.82rem">Write days, then times — like <b>Tue–Sat 9am–6pm</b>. Separate different days with a comma: <b>Mon–Fri 9am–7pm, Sat 9am–3pm</b>. Days you leave out are closed. Or tap one:
+            <span class="hrs-quick"><button type="button" data-h="Tue–Sat 9am–6pm">Tue–Sat 9–6</button><button type="button" data-h="Mon–Sat 9am–6pm">Mon–Sat 9–6</button><button type="button" data-h="Mon–Fri 9am–7pm, Sat 9am–3pm">Mon–Fri 9–7, Sat 9–3</button></span></p>
           <p class="hint" style="margin:4px 0 0;font-size:.82rem">These become the times clients can book. You can fine-tune them per stylist in your portal.</p>
         </div>
       </div>
@@ -574,6 +580,15 @@ document.getElementById('tagline').addEventListener('input', buildThemeGrid);
 /* ---------------- v2: services quick-picker ---------------- */
 var COMMON_SERVICES = ['Haircut', 'Color', 'Balayage', 'Blowout', 'Beard trim',
                        'Style', 'Treatment', 'Extensions', 'Updo', 'Kids cut'];
+/* Typical length of each preset, so bookings block the right amount of
+   time from day one. Owners can change any of them here or in Services. */
+var SERVICE_MINUTES = { 'Haircut': 45, 'Color': 120, 'Balayage': 180, 'Blowout': 45, 'Beard trim': 15,
+                        'Style': 60, 'Treatment': 30, 'Extensions': 180, 'Updo': 60, 'Kids cut': 30 };
+var MINUTE_CHOICES = [15, 30, 45, 60, 75, 90, 105, 120, 150, 180, 210, 240];
+function minutesLabel(m) {
+  var h = Math.floor(m / 60), r = m % 60;
+  return (h ? h + ' hr' : '') + (h && r ? ' ' : '') + (r ? r + ' min' : '');
+}
 
 function makeServiceChip(name, opts) {
   opts = opts || {};
@@ -601,10 +616,31 @@ function makeServiceChip(name, opts) {
   price.setAttribute('aria-label', name + ' price');
   if (opts.price) { price.value = opts.price; }
   priceWrap.appendChild(price);
+  var mins = document.createElement('select');
+  mins.className = 'svc-min';
+  mins.setAttribute('aria-label', name + ' length');
+  var want = Number(opts.minutes) || SERVICE_MINUTES[name] || 30;
+  if (MINUTE_CHOICES.indexOf(want) === -1) { want = 30; }
+  MINUTE_CHOICES.forEach(function (m) {
+    var o = document.createElement('option');
+    o.value = String(m); o.textContent = minutesLabel(m);
+    if (m === want) { o.selected = true; }
+    mins.appendChild(o);
+  });
+  mins.addEventListener('change', function () { if (typeof saveSoon === 'function') { saveSoon(); } });
+  priceWrap.appendChild(mins);
   chip.appendChild(tog);
   chip.appendChild(priceWrap);
   return chip;
 }
+
+document.querySelectorAll('.hrs-quick button').forEach(function (b) {
+  b.addEventListener('click', function () {
+    var el = document.getElementById('hours');
+    el.value = b.getAttribute('data-h');
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+});
 
 (function buildServicePicker() {
   var picker = document.getElementById('svcPicker');
@@ -634,7 +670,8 @@ function getServices() {
     var name = String(chip.dataset.name || '').trim();
     if (!name) { return; }
     var priceEl = chip.querySelector('input');
-    out.push({ name: name, price: priceEl ? priceEl.value.trim().slice(0, 20) : '' });
+    var minEl = chip.querySelector('select.svc-min');
+    out.push({ name: name, price: priceEl ? priceEl.value.trim().slice(0, 20) : '', minutes: minEl ? Number(minEl.value) || 30 : 30 });
   });
   return out.slice(0, 30);
 }
@@ -746,15 +783,16 @@ function buildSummary() {
   var thumbs = state.photos.map(function (p) { return '<img src="' + p.dataUrl + '" alt="">'; }).join('');
   var services = getServices();
   var svcText = services.map(function (s) {
-    return esc(s.name) + (s.price ? ' ' + esc(s.price) : '');
+    return esc(s.name) + (s.price ? ' ' + esc(s.price) : '') + (s.minutes ? ' (' + esc(minutesLabel(s.minutes)) + ')' : '');
   }).join(' · ');
+  var freeForever = !!(state.promoInfo && state.promoInfo.kind === 'comp');
   var hours = document.getElementById('hours').value.trim();
   var instagram = document.getElementById('instagram').value.trim().replace(/^@+/, '');
   var rows = [
     ['Salon', esc(salon)],
-    ['Plan', esc(planNames[state.plan] || state.plan) + ' <span style="color:var(--good);font-weight:700;font-size:.75rem">30 DAYS FREE</span>'],
+    ['Plan', esc(planNames[state.plan] || state.plan) + ' <span style="color:var(--good);font-weight:700;font-size:.75rem">' + (freeForever ? 'FREE FOREVER (' + esc(state.promo) + ')' : '30 DAYS FREE') + '</span>'],
     ['Theme', '<span class="sum-swatch" style="background:' + t.bg + '"></span> ' + esc(t.label)],
-    ['Accent', '<span class="sum-dot" style="background:' + state.accent + '"></span>'],
+    ['Accent', '<span class="sum-dot" style="background:' + esc(state.accent || t.accent) + ';border:1px solid var(--line)"></span> ' + esc(accentName(state.accent || t.accent))],
     ['Tagline', tagline ? esc(tagline) : '<span style="color:var(--ink-soft)">—</span>'],
     ['Services', services.length ? svcText : '<span style="color:var(--ink-soft)">Add later</span>'],
     ['Hours', hours ? esc(hours) : '<span style="color:var(--ink-soft)">—</span>'],
@@ -765,6 +803,12 @@ function buildSummary() {
   document.getElementById('sumTable').innerHTML = rows.map(function (r) {
     return '<div class="sum-row"><span class="k">' + r[0] + '</span><span class="v">' + r[1] + '</span></div>';
   }).join('');
+}
+function accentName(hex) {
+  var h = String(hex || '').toLowerCase();
+  for (var i = 0; i < ACCENTS.length; i++) { if (ACCENTS[i].hex === h) { return ACCENTS[i].label; } }
+  if (THEMES[state.theme] && THEMES[state.theme].accent === h) { return 'Theme default'; }
+  return h;
 }
 function esc(s) {
   return String(s).replace(/[&<>"']/g, function (c) {
@@ -829,10 +873,21 @@ function setPromoMsg(text, cls) {
   el.className = 'promo-msg ' + (cls || '');
   el.style.display = 'block';
 }
+/* The go-live fine print must match the promo: a free-forever code means
+   no card, no trial, ever — never tell that salon to add a card. */
+var FINE_TRIAL = null;
+function setFinePrint(free) {
+  var fp = document.getElementById('goFineprint');
+  if (!fp) { return; }
+  if (FINE_TRIAL === null) { FINE_TRIAL = fp.innerHTML; }
+  fp.innerHTML = free
+    ? 'Your promo code makes your site <strong>free forever</strong> — no card, no trial, nothing to pay. Tapping <strong>Create my site</strong> puts it live right away. By continuing you agree to Salon Vine\'s <a href="terms.html">Terms of Service</a> and <a href="privacy.html">Privacy Policy</a>.'
+    : FINE_TRIAL;
+}
 function applyPromo() {
   var input = document.getElementById('promoCode');
   var code = input.value.trim();
-  if (!code) { state.promo = ''; state.promoInfo = null; setPromoMsg('', ''); return; }
+  if (!code) { state.promo = ''; state.promoInfo = null; setPromoMsg('', ''); setFinePrint(false); return; }
   var btn = document.getElementById('promoApply');
   btn.disabled = true;
   setPromoMsg('Checking…', '');
@@ -848,12 +903,14 @@ function applyPromo() {
       state.promoInfo = info;
       var free = info.kind === 'comp';
       setPromoMsg('✓ ' + (info.label || 'Code applied') + (free ? ' — your site is free, no card needed.' : ''), 'ok');
+      setFinePrint(free);
+      if (currentStep === 'step4') { buildSummary(); }
     } else {
-      state.promo = ''; state.promoInfo = null;
+      state.promo = ''; state.promoInfo = null; setFinePrint(false);
       setPromoMsg('That code isn’t valid. You can still go live free and start your trial.', 'bad');
     }
   }).catch(function () {
-    state.promo = ''; state.promoInfo = null;
+    state.promo = ''; state.promoInfo = null; setFinePrint(false);
     setPromoMsg('Couldn’t check that code right now — tap Apply to try again.', 'bad');
   }).then(function () { btn.disabled = false; });
 }
@@ -1128,7 +1185,8 @@ function snapshot() {
   var chips = [];
   document.querySelectorAll('#svcPicker .svc-chip').forEach(function (chip) {
     var inp = chip.querySelector('input');
-    chips.push({ name: chip.dataset.name, on: chip.classList.contains('on'), custom: !!chip.dataset.custom, price: inp ? inp.value : '' });
+    var mn = chip.querySelector('select.svc-min');
+    chips.push({ name: chip.dataset.name, on: chip.classList.contains('on'), custom: !!chip.dataset.custom, price: inp ? inp.value : '', minutes: mn ? mn.value : '' });
   });
   return {
     v: 1, at: Date.now(), step: currentStep,
@@ -1179,12 +1237,13 @@ function restoreSaved() {
     var picker = document.getElementById('svcPicker');
     (snap.chips || []).forEach(function (c) {
       if (!c || !c.name) { return; }
-      if (c.custom) { if (c.on !== false) { picker.appendChild(makeServiceChip(c.name, { on: true, custom: true, price: c.price })); } return; }
+      if (c.custom) { if (c.on !== false) { picker.appendChild(makeServiceChip(c.name, { on: true, custom: true, price: c.price, minutes: c.minutes })); } return; }
       var chip = picker.querySelector('.svc-chip[data-name="' + String(c.name).replace(/"/g, '') + '"]');
       if (!chip) { return; }
       chip.classList.toggle('on', !!c.on);
       var tog = chip.querySelector('.svc-tog'); if (tog) { tog.setAttribute('aria-pressed', c.on ? 'true' : 'false'); }
       var inp = chip.querySelector('input'); if (inp) { inp.value = c.price || ''; }
+      var mn = chip.querySelector('select.svc-min'); if (mn && c.minutes) { mn.value = String(c.minutes); }
     });
     state.photos = (snap.photos || []).filter(function (p) { return p && p.dataUrl; })
       .map(function (p) { return { dataUrl: p.dataUrl, kb: p.kb, status: 'pending' }; });

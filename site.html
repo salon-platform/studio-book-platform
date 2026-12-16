@@ -20,7 +20,11 @@
     --ink:#2b2624; --ink-soft:#6b615c; --cream:#faf7f3; --sand:#f1eae2;
     --blush:#e8d8cf; --bronze:#a8836a; --bronze-dark:#8a6a54; --line:#e3d9cf;
     --white:#ffffff; --err:#b4574e; --ok:#5d8a6a;
+    /* text on the accent colour, and the dark "band" (locations + footer) —
+       set per theme in applyTheme so dark themes stay readable */
+    --on-accent:#ffffff; --band:#2b2624; --band-ink:#faf7f3;
   }
+  button{color:inherit}
   *{margin:0;padding:0;box-sizing:border-box}
   html{scroll-behavior:smooth}
   body{font-family:'Jost',sans-serif;font-weight:300;color:var(--ink);background:var(--cream);line-height:1.7;-webkit-font-smoothing:antialiased}
@@ -41,17 +45,17 @@
   .nav-links a{text-decoration:none;font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);transition:color .2s}
   .nav-links a:hover{color:var(--bronze-dark)}
   .btn{display:inline-block;text-decoration:none;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;padding:14px 32px;border:1px solid var(--bronze);color:var(--bronze-dark);background:transparent;transition:background .25s,color .25s;cursor:pointer;font-family:'Jost',sans-serif}
-  .btn:hover{background:var(--bronze);color:var(--white)}
-  .btn.solid{background:var(--bronze);color:var(--white)}
+  .btn:hover{background:var(--bronze);color:var(--on-accent)}
+  .btn.solid{background:var(--bronze);color:var(--on-accent)}
   .btn.solid:hover{background:var(--bronze-dark);border-color:var(--bronze-dark)}
   .btn.ghost{border-color:var(--line);color:var(--ink-soft)}
   .btn.ghost:hover{background:var(--sand);color:var(--ink)}
   .btn:disabled{opacity:.45;cursor:default}
-  .btn:disabled:hover{background:var(--bronze);color:var(--white)}
+  .btn:disabled:hover{background:var(--bronze);color:var(--on-accent)}
   .nav .btn{padding:11px 24px}
   @media(max-width:900px){.nav-links li:not(:last-child){display:none}}
 
-  .hero{position:relative;overflow:hidden;background:var(--ink);text-align:center;padding:128px 24px 136px;color:var(--cream)}
+  .hero{position:relative;overflow:hidden;background:#1e1916;text-align:center;padding:128px 24px 136px;color:#fff}
   .hero-slides{position:absolute;inset:0}
   .hero-slides .slide{position:absolute;inset:-4%;background-size:cover;background-position:center 25%;opacity:0;animation:heroFade 16s infinite;filter:saturate(.92);will-change:opacity,transform}
   .hero-slides.single .slide{animation:none;opacity:1}
@@ -59,16 +63,16 @@
   .hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg, rgba(30,25,22,.82) 0%, rgba(30,25,22,.66) 45%, rgba(30,25,22,.85) 100%)}
   .hero-inner{position:relative;z-index:2}
   .hero .eyebrow{font-size:.75rem;letter-spacing:.38em;text-transform:uppercase;color:var(--blush);margin-bottom:26px}
-  .hero h1{font-size:clamp(2.6rem,6.5vw,4.6rem);max-width:16ch;margin:0 auto 24px;color:var(--white)}
+  .hero h1{font-size:clamp(2.6rem,6.5vw,4.6rem);max-width:16ch;margin:0 auto 24px;color:#fff}
   .hero h1 em{font-style:italic;color:var(--blush)}
-  .hero p{max-width:52ch;margin:0 auto 40px;color:color-mix(in srgb,var(--cream) 85%,transparent);font-size:1.05rem}
+  .hero p{max-width:52ch;margin:0 auto 40px;color:rgba(255,255,255,.86);font-size:1.05rem}
   .hero .actions{display:flex;gap:16px;justify-content:center;flex-wrap:wrap}
-  .hero .btn{border-color:var(--blush);color:var(--cream)}
-  .hero .btn:hover{background:var(--blush);color:var(--ink)}
-  .hero .btn.solid{background:var(--bronze);border-color:var(--bronze);color:var(--white)}
+  .hero .btn{border-color:var(--blush);color:#fff}
+  .hero .btn:hover{background:var(--blush);color:#1e1916}
+  .hero .btn.solid{background:var(--bronze);border-color:var(--bronze);color:var(--on-accent)}
   .hero .btn.solid:hover{background:var(--bronze-dark)}
-  .hero .cities{margin-top:52px;font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:color-mix(in srgb,var(--cream) 60%,transparent)}
-  .hero .cities b{font-weight:400;color:var(--cream)}
+  .hero .cities{margin-top:52px;font-size:.78rem;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.62)}
+  .hero .cities b{font-weight:400;color:#fff}
   .flourish{width:60px;height:1px;background:var(--blush);margin:34px auto 0;position:relative}
   .flourish::before,.flourish::after{content:"";position:absolute;top:-2.5px;width:6px;height:6px;border-radius:50%;background:var(--blush)}
   .flourish::before{left:-12px}.flourish::after{right:-12px}
@@ -92,7 +96,7 @@
     .nav-links li{display:block !important}
   }
   .mobbar{display:none;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--bronze);text-align:center;box-shadow:0 -8px 24px -12px rgba(43,38,36,.4)}
-  .mobbar a{display:block;color:var(--white);text-decoration:none;font-size:.8rem;letter-spacing:.26em;text-transform:uppercase;padding:16px}
+  .mobbar a{display:block;color:var(--on-accent);text-decoration:none;font-size:.8rem;letter-spacing:.26em;text-transform:uppercase;padding:16px}
   @media(max-width:680px){.mobbar.show{display:block}}
 
   section{padding:92px 0}
@@ -105,12 +109,12 @@
   .cat-tabs{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-bottom:44px}
   .cat-tabs button{font-family:'Jost',sans-serif;font-weight:300;font-size:.78rem;letter-spacing:.18em;text-transform:uppercase;padding:11px 20px;border:1px solid var(--line);background:var(--white);color:var(--ink-soft);cursor:pointer;transition:all .2s}
   .cat-tabs button:hover{border-color:var(--bronze);color:var(--bronze-dark)}
-  .cat-tabs button.sel{background:var(--bronze);border-color:var(--bronze);color:var(--white)}
+  .cat-tabs button.sel{background:var(--bronze);border-color:var(--bronze);color:var(--on-accent)}
   .menu-cols{columns:2;column-gap:56px;max-width:900px;margin:0 auto}
   @media(max-width:760px){.menu-cols{columns:1}}
   .menu-item{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:11px 0;border-bottom:1px dashed var(--line);break-inside:avoid;font-size:.96rem}
   .menu-item .n{flex:1}
-  .menu-item .d{font-size:.78rem;color:#b0a69c;white-space:nowrap}
+  .menu-item .d{font-size:.78rem;color:var(--ink-soft);white-space:nowrap}
   .menu-item .p{color:var(--bronze-dark);font-weight:400;white-space:nowrap}
   .svc-note{text-align:center;margin-top:38px;color:var(--ink-soft);font-size:.9rem;font-style:italic}
 
@@ -125,7 +129,7 @@
   .member .role{font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--bronze);margin:7px 0 12px}
   .member p{color:var(--ink-soft);font-size:.9rem;min-height:44px}
   .member .view{display:inline-block;margin-top:16px;font-size:.72rem;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze-dark);border-bottom:1px solid var(--blush);padding-bottom:3px}
-  .member .mode{display:block;margin-top:10px;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:#b0a69c}
+  .member .mode{display:block;margin-top:10px;font-size:.7rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ink-soft)}
 
   .modal-bg{position:fixed;inset:0;background:rgba(43,38,36,.55);z-index:90;display:none;align-items:flex-start;justify-content:center;padding:40px 18px;overflow-y:auto}
   .modal-bg.open{display:flex}
@@ -179,7 +183,7 @@
   .steps .st{flex:1;text-align:center;padding:18px 6px;font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:var(--ink-soft);border-bottom:2px solid transparent;white-space:nowrap}
   .steps .st b{display:inline-flex;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);align-items:center;justify-content:center;font-weight:400;margin-right:8px;font-size:.7rem}
   .steps .st.active{color:var(--bronze-dark);border-bottom-color:var(--bronze)}
-  .steps .st.active b{background:var(--bronze);border-color:var(--bronze);color:var(--white)}
+  .steps .st.active b{background:var(--bronze);border-color:var(--bronze);color:var(--on-accent)}
   .steps .st.done b{background:var(--blush);border-color:var(--blush);color:var(--bronze-dark)}
   @media(max-width:680px){.steps .st span{display:none}.steps .st b{margin-right:0}}
   .pane{padding:48px 52px;display:none}
@@ -203,7 +207,7 @@
   .picked b{font-weight:400;color:var(--ink)}
   .seg{display:inline-flex;border:1px solid var(--line);margin-bottom:28px;flex-wrap:wrap}
   .seg button{font-family:'Jost',sans-serif;font-weight:300;font-size:.85rem;letter-spacing:.14em;text-transform:uppercase;padding:12px 26px;background:var(--white);border:none;cursor:pointer;color:var(--ink-soft);transition:background .2s,color .2s}
-  .seg button.sel{background:var(--bronze);color:var(--white)}
+  .seg button.sel{background:var(--bronze);color:var(--on-accent)}
   .who{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:28px}
   .who label{font-size:.72rem;letter-spacing:.26em;text-transform:uppercase;color:var(--ink-soft)}
   .who select{font-family:'Jost',sans-serif;font-weight:300;font-size:.95rem;color:var(--ink);background:var(--cream);border:1px solid var(--line);border-radius:0;padding:10px 36px 10px 14px;outline:none;-webkit-appearance:none;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a8836a' stroke-width='1.4'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
@@ -218,15 +222,15 @@
   .cal-grid .dow{font-size:.68rem;letter-spacing:.1em;color:var(--ink-soft);text-transform:uppercase;padding:6px 0}
   .cal-grid .day{aspect-ratio:1;display:flex;align-items:center;justify-content:center;font-size:.9rem;cursor:pointer;border:1px solid transparent;background:none;font-family:'Jost',sans-serif;font-weight:300;color:var(--ink)}
   .cal-grid .day:hover:not(:disabled){border-color:var(--bronze)}
-  .cal-grid .day:disabled{color:#c9beb4;cursor:default}
-  .cal-grid .day.sel{background:var(--bronze);color:var(--white)}
+  .cal-grid .day:disabled{color:var(--ink-soft);opacity:.38;cursor:default;text-decoration:line-through}
+  .cal-grid .day.sel{background:var(--bronze);color:var(--on-accent)}
   .slots-head{font-size:1.25rem;margin-bottom:14px;font-family:'Cormorant Garamond',serif}
   .slots{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;align-content:start;max-height:340px;overflow-y:auto;padding-right:4px}
-  .slots button{font-family:'Jost',sans-serif;font-weight:300;font-size:.88rem;padding:10px 6px;border:1px solid var(--line);background:var(--white);cursor:pointer;transition:border-color .2s,background .2s;line-height:1.3}
+  .slots button{font-family:'Jost',sans-serif;font-weight:300;font-size:.88rem;padding:10px 6px;border:1px solid var(--line);background:var(--white);color:var(--ink);cursor:pointer;transition:border-color .2s,background .2s;line-height:1.3}
   .slots button small{display:block;font-size:.68rem;color:var(--ink-soft);letter-spacing:.04em}
   .slots button:hover{border-color:var(--bronze)}
-  .slots button.sel{background:var(--bronze);border-color:var(--bronze);color:var(--white)}
-  .slots button.sel small{color:rgba(255,255,255,.8)}
+  .slots button.sel{background:var(--bronze);border-color:var(--bronze);color:var(--on-accent)}
+  .slots button.sel small{color:inherit;opacity:.8}
   .slots .empty{grid-column:1/-1;color:var(--ink-soft);font-style:italic;font-size:.92rem}
   .fields{display:grid;grid-template-columns:1fr 1fr;gap:22px 24px}
   @media(max-width:680px){.fields{grid-template-columns:1fr}}
@@ -260,37 +264,43 @@
   .confirmed .cWhere{font-size:.92rem;margin-top:4px}
   .confirmed .cWhere .cwlabel{font-size:.68rem;letter-spacing:.2em;text-transform:uppercase;color:var(--bronze)}
   .confirmed .cWhere a,.confirmed #cFoot a{color:var(--bronze-dark);text-decoration:underline;text-underline-offset:2px}
+  .cal-note{font-size:.84rem;color:var(--ink-soft);margin:12px 0 0;line-height:1.5}
+  .cal-note a{color:var(--bronze-dark)}
+  .cal-grid .day.none{opacity:.38;cursor:default;text-decoration:line-through}
+  .rs-banner{border-bottom:1px solid var(--line);background:var(--cream);padding:16px 22px;font-size:.93rem;line-height:1.55}
+  .rs-banner b{font-weight:500}
+  .rs-banner .rs-k{display:block;font-size:.68rem;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze);margin-bottom:4px}
   .book-fine{text-align:center;font-size:.82rem;color:var(--ink-soft);margin-top:28px;font-style:italic}
 
-  .locations{background:var(--ink);color:var(--cream)}
-  .locations .sec-head h2{color:var(--white)}
+  .locations{background:var(--band);color:var(--band-ink)}
+  .locations .sec-head h2{color:var(--band-ink)}
   .locations .sec-head .eyebrow{color:var(--blush)}
   .loc-grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
   .loc-grid.one{grid-template-columns:minmax(0,620px);justify-content:center}
   @media(max-width:820px){.loc-grid{grid-template-columns:1fr}}
-  .loc{border:1px solid color-mix(in srgb,var(--cream) 18%,transparent);padding:46px 42px}
+  .loc{border:1px solid color-mix(in srgb,var(--band-ink) 18%,transparent);padding:46px 42px}
   .loc .city{font-size:.72rem;letter-spacing:.34em;text-transform:uppercase;color:var(--blush);margin-bottom:12px}
-  .loc h3{font-size:1.9rem;color:var(--white);margin-bottom:18px}
-  .loc p{color:color-mix(in srgb,var(--cream) 75%,transparent);font-size:.97rem}
+  .loc h3{font-size:1.9rem;color:var(--band-ink);margin-bottom:18px}
+  .loc p{color:color-mix(in srgb,var(--band-ink) 78%,transparent);font-size:.97rem}
   .loc .addr{margin-bottom:22px}
   .hours{list-style:none;margin:0 0 28px;font-size:.94rem}
-  .hours li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--cream) 12%,transparent)}
+  .hours li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid color-mix(in srgb,var(--band-ink) 12%,transparent)}
   .hours li span:last-child{color:var(--blush)}
   .loc a.link{display:inline-block;font-size:.78rem;letter-spacing:.24em;text-transform:uppercase;color:var(--blush);text-decoration:none;border-bottom:1px solid var(--bronze);padding-bottom:4px;margin-right:22px;margin-top:6px}
-  .loc a.link:hover{color:var(--white)}
+  .loc a.link:hover{color:var(--band-ink)}
 
-  footer{background:var(--ink);color:color-mix(in srgb,var(--cream) 70%,transparent);padding:56px 0;font-size:.9rem;border-top:1px solid color-mix(in srgb,var(--cream) 12%,transparent)}
+  footer{background:var(--band);color:color-mix(in srgb,var(--band-ink) 72%,transparent);padding:56px 0;font-size:.9rem;border-top:1px solid color-mix(in srgb,var(--band-ink) 12%,transparent)}
   .foot{display:flex;justify-content:space-between;align-items:center;gap:24px;flex-wrap:wrap}
-  .foot .logo{color:var(--white);font-size:1.3rem}
+  .foot .logo{color:var(--band-ink);font-size:1.3rem}
   .foot nav{display:flex;gap:24px;flex-wrap:wrap}
   .foot nav a{text-decoration:none;letter-spacing:.18em;text-transform:uppercase;font-size:.72rem}
-  .foot nav a:hover{color:var(--white)}
-  .powered{width:100%;text-align:center;font-size:.78rem;color:color-mix(in srgb,var(--cream) 45%,transparent);margin-top:26px}
-  .powered a{color:color-mix(in srgb,var(--cream) 70%,transparent)}
+  .foot nav a:hover{color:var(--band-ink)}
+  .powered{width:100%;text-align:center;font-size:.78rem;color:color-mix(in srgb,var(--band-ink) 50%,transparent);margin-top:26px}
+  .powered a{color:color-mix(in srgb,var(--band-ink) 72%,transparent)}
 
   /* loading + not found */
   #loading{position:fixed;inset:0;background:var(--cream);z-index:200;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .4s}
-  #loading.gone{opacity:0;pointer-events:none}
+  #loading.gone{opacity:0;pointer-events:none;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
   #loading .dot{width:10px;height:10px;border-radius:50%;background:var(--bronze);animation:pulse 1.2s infinite}
   @keyframes pulse{0%,100%{transform:scale(.7);opacity:.5}50%{transform:scale(1.2);opacity:1}}
   #loading p{font-size:.72rem;letter-spacing:.3em;text-transform:uppercase;color:var(--ink-soft)}
@@ -382,6 +392,7 @@
       </div>
       <div class="wizard rv" id="wizard">
         <div class="with-chip" id="withChip"><span><span class="wc-av" id="withAv" aria-hidden="true"></span>Booking with <b id="withName" style="font-weight:400"></b> <button type="button" id="withClear" title="Remove stylist">&times;</button></span></div>
+        <div class="rs-banner" id="rsBanner" hidden></div>
         <div class="steps">
           <div class="st active" data-step="1"><b>1</b><span>Service</span></div>
           <div class="st" data-step="2"><b>2</b><span>Date &amp; Time</span></div>
@@ -416,6 +427,7 @@
                 <button type="button" id="calNext">&rarr;</button>
               </div>
               <div class="cal-grid" id="calGrid"></div>
+              <p class="cal-note" id="calNote" hidden></p>
             </div>
             <div>
               <div class="slots-head" id="slotsTitle">Select a day</div>
@@ -638,6 +650,13 @@ function applyTheme(themeKey, accent) {
   r.setProperty('--bronze', a);
   r.setProperty('--bronze-dark', mix(a, '#000000', 0.18));
   r.setProperty('--blush', mix(a, t.mode === 'dark' ? '#ffffff' : t.bg, t.mode === 'dark' ? 0.55 : 0.6));
+  /* readable text on the accent colour (light accents get dark text) */
+  var rgb = hexToRgb(a) || [0, 0, 0];
+  var lum = (0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2]) / 255;
+  r.setProperty('--on-accent', lum > 0.6 ? '#1c1917' : '#ffffff');
+  /* the dark band (locations + footer): dark in every theme */
+  r.setProperty('--band', t.mode === 'dark' ? mix(t.bg, '#000000', 0.35) : t.ink);
+  r.setProperty('--band-ink', t.mode === 'dark' ? t.ink : t.bg);
   $('themeColor').setAttribute('content', a);
   $('favicon').setAttribute('href', "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23" + a.slice(1) + "'/%3E%3C/svg%3E");
   return t;
@@ -651,6 +670,7 @@ var MENU = {};            /* category -> [service] */
 var TEAM = [];            /* stylists */
 var PRODUCTS = [];        /* retail products for checkout add-ons */
 var HOURS = {};           /* weekday -> {opens, closes} or null */
+var RULES = { noticeHours: 0 };   /* owner's booking rules (portal > Booking settings) */
 
 function build(d) {
   SITE = d;
@@ -1002,6 +1022,7 @@ function setupBooking(services, tz) {
   function monthIndex(d) { return d.getFullYear() * 12 + d.getMonth(); }
   function sameDay(a, b) { return a && b && a.getTime() === b.getTime(); }
   function renderCal() {
+    loadMonthAvail();
     calTitle.textContent = MONTHS[view.getMonth()] + ' ' + view.getFullYear();
     calPrev.disabled = monthIndex(view) <= monthIndex(today);
     calNext.disabled = monthIndex(view) >= monthIndex(horizon);
@@ -1015,15 +1036,68 @@ function setupBooking(services, tz) {
         var dt = new Date(view.getFullYear(), view.getMonth(), dd);
         var b = el('button', 'day', String(dd)); b.type = 'button';
         var closed = HOURS[dt.getDay()] === null || (Object.keys(HOURS).length && HOURS[dt.getDay()] === undefined);
-        b.disabled = closed || dt < today || dt > horizon;
+        var none = !closed && dt >= today && dt <= horizon && dayHasNoOpenings(dt);
+        b.disabled = closed || dt < today || dt > horizon || none;
+        if (none) { b.classList.add('none'); b.title = 'No openings this day'; }
         if (sameDay(dt, state.date)) { b.classList.add('sel'); }
         b.addEventListener('click', function () { state.date = dt; state.slot = null; to3.disabled = true; renderCal(); loadSlots(); });
         calGrid.appendChild(b);
       })(dd);
     }
+    updateCalNote();
   }
   calPrev.addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() - 1, 1); renderCal(); });
   calNext.addEventListener('click', function () { view = new Date(view.getFullYear(), view.getMonth() + 1, 1); renderCal(); });
+
+  /* Which days actually have an opening? One look-up per month (for the
+     chosen services + stylist) so holidays, closures, time off and fully
+     booked days are greyed out instead of clickable dead ends. */
+  var MONTH_AVAIL = {};      /* key -> {days:{ymd:true}} once loaded */
+  function availKey() {
+    return monthIndex(view) + '|' + state.services.map(function (x) { return x.id; }).join(',') + '|' + (state.stylist ? state.stylist.id : '');
+  }
+  function dayHasNoOpenings(dt) {
+    var a = MONTH_AVAIL[availKey()];
+    if (!a || !a.days) { return false; }          /* not known yet: leave it clickable */
+    return !a.days[ymd(dt)];
+  }
+  function tzYmd(iso) {
+    try { return new Date(iso).toLocaleDateString('en-CA', { timeZone: tz }); } catch (e) { return ymd(new Date(iso)); }
+  }
+  function loadMonthAvail() {
+    if (!state.services.length) { return; }
+    var key = availKey();
+    if (MONTH_AVAIL[key]) { return; }
+    MONTH_AVAIL[key] = { loading: true };
+    var first = new Date(view.getFullYear(), view.getMonth(), 1);
+    var last = new Date(view.getFullYear(), view.getMonth() + 1, 0);
+    if (first < today) { first = today; }
+    if (last > horizon) { last = horizon; }
+    if (last < first) { MONTH_AVAIL[key] = { days: {} }; return; }
+    salonRow().then(function (s) {
+      return rpc('sv_slots', { p_salon_id: s.id, p_from: ymd(first), p_to: ymd(last), p_service_ids: state.services.map(function (x) { return x.id; }), p_stylist_id: state.stylist ? state.stylist.id : null }, 15000);
+    }).then(function (slots) {
+      var days = {}, soonest = Date.now() + noticeMs();
+      (slots || []).forEach(function (sl) { if (Date.parse(sl.starts_at) > soonest) { days[tzYmd(sl.starts_at)] = true; } });
+      MONTH_AVAIL[key] = { days: days };
+      if (availKey() === key) { renderCal(); }
+    }).catch(function () { delete MONTH_AVAIL[key]; });
+  }
+  function noticeMs() { return (Number(RULES.noticeHours) || 0) * 3600000; }
+  /* today with hours left but nothing bookable online: say why, and how to reach the salon */
+  function updateCalNote() {
+    var note = $('calNote'); if (!note) { return; }
+    var a = MONTH_AVAIL[availKey()];
+    var todayOpen = HOURS[today.getDay()];
+    var showing = monthIndex(view) === monthIndex(today);
+    if (!showing || !a || !a.days || a.days[ymd(today)] || !todayOpen) { note.hidden = true; return; }
+    var closeAt = todayOpen.closes ? Date.parse(ymd(today) + 'T' + todayOpen.closes) : 0;
+    if (closeAt && closeAt < Date.now()) { note.hidden = true; return; }
+    var tel = SITE.phone ? String(SITE.phone).replace(/[^\d+]/g, '') : '';
+    note.innerHTML = (Number(RULES.noticeHours) ? 'Online bookings need ' + esc(String(RULES.noticeHours)) + ' hour' + (Number(RULES.noticeHours) === 1 ? '' : 's') + '’ notice. ' : 'No more openings online today. ')
+      + (tel ? 'For something today, <a href="tel:' + tel + '">call</a> or <a href="sms:' + tel + '">text</a> ' + esc(SITE.phone) + '.' : '');
+    note.hidden = false;
+  }
 
   /* step 2: real openings */
   var slotsEl = $('slots'), slotsTitle = $('slotsTitle');
@@ -1040,7 +1114,8 @@ function setupBooking(services, tz) {
     }).then(function (slots) {
       if (mine !== slotReq) { return; }
       slotsEl.innerHTML = '';
-      slots = (slots || []).filter(function (sl) { return new Date(sl.starts_at) > new Date(); });
+      var soonest = Date.now() + noticeMs();
+      slots = (slots || []).filter(function (sl) { return Date.parse(sl.starts_at) > soonest; });
       if (!slots.length) { slotsEl.innerHTML = '<p class="empty">No openings that day' + (state.stylist ? ' with ' + esc(state.stylist.name.split(' ')[0]) : '') + ' — try another date.</p>'; return; }
       /* one button per time; "first available" shows who it's with */
       var seen = {};
@@ -1064,6 +1139,7 @@ function setupBooking(services, tz) {
 
   to3.addEventListener('click', function () {
     if (!state.date || !state.slot) { return; }
+    if (RESCHED) { moveBooking(); return; }
     var who = state.stylist ? state.stylist.name : (state.slot.stylist_name || 'First available');
     $('sumBar').innerHTML =
       '<div><b>Service' + (state.services.length > 1 ? 's' : '') + '</b>' + state.services.map(function (s) { return esc(s.name); }).join(', ') + '</div>' +
@@ -1164,8 +1240,8 @@ function setupBooking(services, tz) {
       } else { cw.hidden = true; }
       var telNum = SITE.phone ? String(SITE.phone).replace(/[^\d+]/g, '') : '';
       $('cFoot').innerHTML = SITE.phone
-        ? 'Need to change anything? <a href="tel:' + telNum + '">Call</a> or <a href="sms:' + telNum + '">text us</a> at ' + esc(SITE.phone) + '.'
-        : 'Need to change anything? Reply to your confirmation email.';
+        ? 'Need to change the time or cancel? Use the link in your confirmation email, or <a href="tel:' + telNum + '">call</a> / <a href="sms:' + telNum + '">text us</a> at ' + esc(SITE.phone) + '.'
+        : 'Need to change the time or cancel? Use the link in your confirmation email.';
 
       /* Deposit hand-off: the booking is already saved, so this never blocks
          it. If this stylist/salon takes a deposit, we snapshot the confirmation
@@ -1189,6 +1265,52 @@ function setupBooking(services, tz) {
       if (taken) { state.slot = null; to3.disabled = true; loadSlots(); }
     }).finally(function () { submitBtn.textContent = submitLabel(); submitBtn.disabled = false; });
   });
+
+  /* ---- "Change my appointment" (link from the confirmation / reminder email) ---- */
+  var RESCHED = null;
+  function moveBooking() {
+    to3.disabled = true; var label = to3.innerHTML; to3.textContent = 'Moving…';
+    fetch(SV_API_BASE + '/client-reschedule', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ t: RESCHED.t, startsAt: state.slot.starts_at, stylistId: state.slot.stylist_id })
+    }).then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) {
+        if (!res.ok || !res.j.ok) { throw new Error((res.j && res.j.error) || 'That didn’t go through.'); }
+        $('cHead').innerHTML = 'Your appointment has moved.';
+        $('cSummary').textContent = RESCHED.appt.services + ' · ' + res.j.when + ' · with ' + String(res.j.stylist || '').split(' ')[0];
+        $('cText').textContent = 'We’ve emailed you the new time and let the salon know. Your old time is released.';
+        $('cRef').textContent = ''; $('cWhere').hidden = true; $('cFoot').innerHTML = '';
+        $('rsBanner').hidden = true;
+        goStep(4); $('book').scrollIntoView({ behavior: 'smooth' });
+      })
+      .catch(function (e) {
+        to3.innerHTML = label; to3.disabled = false;
+        $('slots').insertAdjacentHTML('afterbegin', '<p class="empty" style="color:var(--err)">' + esc(e.message) + '</p>');
+        state.slot = null; to3.disabled = true; loadSlots();
+      });
+  }
+  (function startReschedule() {
+    var t = new URLSearchParams(location.search).get('reschedule');
+    if (!t) { return; }
+    var banner = $('rsBanner');
+    fetch(SV_API_BASE + '/client-reschedule?t=' + encodeURIComponent(t))
+      .then(function (r) { return r.json(); })
+      .then(function (j) {
+        if (!j || !j.ok) { banner.innerHTML = '<span class="rs-k">Change appointment</span>' + esc((j && j.error) || 'This link isn’t valid. Please call or text the salon.'); banner.hidden = false; return; }
+        if (!j.canMove) { banner.innerHTML = '<span class="rs-k">Change appointment</span>Your <b>' + esc(j.appt.services) + '</b> is on <b>' + esc(j.appt.when) + '</b>. ' + esc(j.reason); banner.hidden = false; $('book').scrollIntoView(); return; }
+        RESCHED = { t: t, appt: j.appt };
+        state.services = services.filter(function (s) { return j.appt.serviceIds.indexOf(s.id) !== -1; });
+        var st = null; TEAM.forEach(function (m) { if (m.id === j.appt.stylistId) { st = m; } });
+        if (st) { setStylist(st); }
+        banner.innerHTML = '<span class="rs-k">Changing your appointment</span>Your <b>' + esc(j.appt.services) + '</b> is booked for <b>' + esc(j.appt.when) + '</b>'
+          + (j.appt.stylist ? ' with ' + esc(j.appt.stylist.split(' ')[0]) : '') + '. Pick a new day and time below — your current time stays booked until you confirm the new one.';
+        banner.hidden = false;
+        to3.innerHTML = 'Move my appointment &rarr;';
+        renderCards(); goStep(2); renderCal();
+        setTimeout(function () { $('book').scrollIntoView({ behavior: 'smooth' }); }, 300);
+      })
+      .catch(function () { banner.innerHTML = 'We couldn’t load your appointment. Please try again, or call the salon.'; banner.hidden = false; });
+  })();
 }
 
 /* ============================================================
@@ -1276,6 +1398,13 @@ function handleDepositReturn(slug) {
 (function load() {
   var slug = currentSlug();
   if (!slug) { showNotFound(); return; }
+  /* booking rules (minimum notice) — small, public, best-effort */
+  try {
+    fetch(SV_API_BASE + '/booking-rules?slug=' + encodeURIComponent(slug))
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (j) { if (j && j.ok && j.rules) { RULES = j.rules; } })
+      .catch(function () {});
+  } catch (e) {}
   deadline(rpc('sv_site', { p_slug: slug }, 12000), 12000, 'sv_site').then(function (d) {
     if (!d || !d.name) { showNotFound(); return; }
     var st = String(d.status || '').toLowerCase();
